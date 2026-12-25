@@ -1,0 +1,122 @@
+<resources>
+    <string name="app_name">Nudge</string>
+    <string name="widget_today_label">இன்றைய பணிகள்</string>
+    <string name="widget_today_description">இன்றைய பணிகளின் சரிபார்ப்பு பட்டியல்.</string>
+    <string name="widget_quick_add_label">விரைவு சேர் &amp; குரல்</string>
+    <string name="widget_quick_add_description">தட்டச்சு அல்லது குரல் மூலம் விரைவாகப் பணியைச் சேர்க்கவும்.</string>
+
+    <!-- Navigation -->
+    <string name="nav_today">இன்று</string>
+    <string name="nav_upcoming">அடுத்தவை</string>
+    <string name="nav_matrix">முன்னுரிமை</string>
+    <string name="nav_settings">அமைப்புகள்</string>
+
+    <!-- Onboarding & Permissions -->
+    <string name="welcome_title">Nudge-க்கு வரவேற்கிறோம்</string>
+    <string name="welcome_subtitle">அறிவிப்புகளும் அலாரங்களும் சரியான நேரத்தில் ஒலிக்க தேவையான அனுமதிகளை வழங்கவும்.</string>
+    <string name="perm_notifications_title">அறிவிப்புகள்</string>
+    <string name="perm_notifications_desc">பணி நினைவூட்டல்கள் மற்றும் தினசரி சுருக்கங்கள் (அவசியம்)</string>
+    <string name="perm_exact_alarm_title">துல்லியமான அலாரங்கள்</string>
+    <string name="perm_exact_alarm_desc">Doze முறையிலும் சரியான நேரத்தில் ஒலிக்க (அவசியம்)</string>
+    <string name="perm_fullscreen_title">முழுத்திரை அலாரங்கள்</string>
+    <string name="perm_fullscreen_desc">பூட்டிய திரையில் அலாரத்தைக் காட்ட</string>
+    <string name="perm_mic_title">மைக்ரோஃபோன்</string>
+    <string name="perm_mic_desc">குரல் மூலம் பணி சேர்க்க &amp; முடிக்க (தமிழ் &amp; ஆங்கிலம்)</string>
+    <string name="perm_battery_title">தடையற்ற பேட்டரி</string>
+    <string name="perm_battery_desc">அலாரங்களை ஆண்ட்ராய்டு நிறுத்துவதைத் தடுக்க</string>
+    <string name="perm_allow">அனுமதி</string>
+    <string name="perm_ready">தயார்</string>
+    <string name="continue_to_app">Nudge-க்கு தொடரவும்</string>
+    <string name="perm_missing_title">அலாரம் &amp; அறிவிப்பு அனுமதி இல்லை</string>
+    <string name="perm_missing_body">%1$s அனுமதி இல்லாமல் அறிவிப்புகளும் அலாரங்களும் சரியான நேரத்தில் இயங்காது. இப்போது வழங்க விரும்புகிறீர்களா?</string>
+    <string name="perm_grant_now">இப்போது அனுமதி</string>
+    <string name="perm_continue_anyway">தற்போது தவிர்க்கவும்</string>
+    <string name="mic_permission_needed">குரல் உள்ளீட்டைப் பயன்படுத்த மைக்ரோஃபோன் அனுமதி தேவை.</string>
+
+    <!-- Today / Filters -->
+    <string name="filter_today">இன்று</string>
+    <string name="filter_overdue">காலாவதியானவை</string>
+    <string name="filter_high_priority">அதிக முக்கியம்</string>
+    <string name="filter_all_active">அனைத்தும்</string>
+    <string name="all_clear">எல்லாம் முடிந்தது</string>
+    <string name="all_clear_hint">பணியைச் சேர்க்க + அல்லது மைக்கைப் பயன்படுத்தவும்.</string>
+    <string name="rollover_btn">மாற்று (%1$d)</string>
+    <string name="show_completed_today">இன்று முடிந்தவை (%1$d)</string>
+    <string name="hide_completed_today">முடிந்தவற்றை மறை (%1$d)</string>
+
+    <!-- Upcoming -->
+    <string name="upcoming_title">வரவிருப்பவை</string>
+    <string name="upcoming_subtitle">அமைதியாகத் திட்டமிடுங்கள்</string>
+    <string name="upcoming_empty">திட்டமிடப்பட்ட பணிகள் இல்லை</string>
+
+    <!-- Matrix -->
+    <string name="matrix_title">முன்னுரிமை அட்டவணை</string>
+    <string name="matrix_subtitle">நீண்ட நேரம் அழுத்தி பணிகளை நகர்த்தவும்</string>
+    <string name="quadrant_empty">காலியாக உள்ளது</string>
+
+    <!-- Quick Add -->
+    <string name="new_task">புதிய பணி</string>
+    <string name="quick_add_placeholder">எ.கா. நாளை காலை 9 மணிக்கு மின் கட்டணம் !high !alarm</string>
+    <string name="chip_today">இன்று</string>
+    <string name="chip_tomorrow">நாளை</string>
+    <string name="chip_pick_date">தேதி தேர்வு</string>
+    <string name="chip_pick_time">நேரம் தேர்வு</string>
+    <string name="chip_notify">அறிவிப்பு</string>
+    <string name="chip_alarm">அலாரம்</string>
+    <string name="show_details">துணைப்பணி, திரும்பத் திரும்ப, முன் நினைவூட்டல்</string>
+    <string name="hide_details">விவரங்களை மறை</string>
+    <string name="save_task">பணியைச் சேமி</string>
+    <string name="alarm_permission_warning">அறிவிப்பு அல்லது துல்லிய அலாரம் அனுமதி இல்லை — நினைவூட்டல் ஒலிக்காமல் போகலாம்.</string>
+    <string name="fix_permissions">சரிசெய்</string>
+    <string name="voice_prompt">Speak a task or say \"Mark ... as done\"</string>
+    <string name="voice_prompt_tamil">பணியைச் சொல்லுங்கள் அல்லது \"முடிந்தது\" என்று சொல்லுங்கள்</string>
+    <string name="voice_unavailable">இந்த சாதனத்தில் குரல் அங்கீகார சேவை கிடைக்கவில்லை.</string>
+
+    <!-- Settings -->
+    <string name="settings_title">அமைப்புகள்</string>
+    <string name="settings_subtitle">தோற்றம், மொழி, கவனம் மற்றும் அனுமதிகளை மாற்றவும்</string>
+    <string name="settings_appearance">தோற்றம்</string>
+    <string name="settings_language">மொழி / Language</string>
+    <string name="settings_voice_language">குரல் அங்கீகார மொழி</string>
+    <string name="settings_focus_timer">கவன நேரம்</string>
+    <string name="settings_focus">கவனம்</string>
+    <string name="settings_short_break">குறு ஓய்வு</string>
+    <string name="settings_long_break">நீண்ட ஓய்வு</string>
+    <string name="settings_daily_review">தினசரி மதிப்பாய்வு</string>
+    <string name="settings_morning_briefing">காலை சுருக்கம்</string>
+    <string name="settings_evening_rollover">மாலை மதிப்பாய்வு</string>
+    <string name="open_daily_review">தினசரி மதிப்பாய்வைத் திற</string>
+    <string name="settings_backup">காப்புப்பிரதி &amp; ஏற்றுமதி</string>
+    <string name="settings_backup_desc">பணிகளை ஆஃப்லைனில் JSON அல்லது CSV ஆக ஏற்றுமதி / இறக்குமதி செய்யவும்.</string>
+    <string name="export_json">JSON ஏற்றுமதி</string>
+    <string name="import_json">JSON இறக்குமதி</string>
+    <string name="export_csv">CSV ஏற்றுமதி</string>
+    <string name="import_csv">CSV இறக்குமதி</string>
+
+    <!-- Daily Review -->
+    <string name="daily_review_title">தினசரி மதிப்பாய்வு</string>
+    <string name="review_done_today">இன்று முடிந்தவை</string>
+    <string name="review_due_today">இன்றையவை</string>
+    <string name="review_overdue">காலாவதியானவை</string>
+    <string name="review_overdue_header">மதிப்பாய்வு செய்ய வேண்டியவை</string>
+    <string name="review_rollover_all">அனைத்தையும் (%1$d) இன்றுக்கு மாற்று</string>
+    <string name="review_all_caught_up">காலாவதியான பணிகள் எதுவும் இல்லை — நாளைக்குத் தயார்!</string>
+    <string name="review_close">மூடு</string>
+    <string name="action_done">முடிந்தது</string>
+
+    <!-- Pomodoro -->
+    <string name="pomodoro_general">பொதுவான கவன அமர்வு</string>
+    <string name="pomodoro_in_progress">நடைபெறுகிறது</string>
+    <string name="pomodoro_paused">நிறுத்தப்பட்டது</string>
+    <string name="pomodoro_ready">தயார்</string>
+    <string name="pomodoro_today">இன்றைய கவனம்</string>
+    <string name="pomodoro_stats">%1$d அமர்வுகள் · %2$d நிமி</string>
+    <string name="pomodoro_mode_focus">கவனம்</string>
+    <string name="pomodoro_mode_short">குறு ஓய்வு</string>
+    <string name="pomodoro_mode_long">நீண்ட ஓய்வு</string>
+
+    <!-- Theme Modes -->
+    <string name="theme_system">கணினி</string>
+    <string name="theme_light">ஒளி</string>
+    <string name="theme_dark">இருள்</string>
+</resources>

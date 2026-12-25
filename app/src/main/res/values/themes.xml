@@ -1,0 +1,4 @@
+<resources>
+    <style name="Theme.CalmTodo" parent="android:Theme.Material.Light.NoActionBar" />
+    <style name="Theme.CalmTodo.Alarm" parent="android:Theme.Material.NoActionBar" />
+</resources>

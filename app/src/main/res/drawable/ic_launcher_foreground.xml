@@ -1,0 +1,43 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Left voice waveform bar 1 (short, sage) -->
+    <path
+        android:pathData="M34,56 L34,66"
+        android:strokeWidth="5.2"
+        android:strokeColor="#6ED2A0"
+        android:strokeLineCap="round" />
+    <!-- Middle voice waveform bar 2 (medium, sage) -->
+    <path
+        android:pathData="M43,48 L43,66"
+        android:strokeWidth="5.2"
+        android:strokeColor="#6ED2A0"
+        android:strokeLineCap="round" />
+    <!-- Right bar flowing seamlessly into a checkmark (sage -> indigo gradient) -->
+    <path
+        android:pathData="M52,39 L52,58 C52,66 60,69 66,62 L75,51"
+        android:strokeWidth="5.2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:fillColor="#00000000">
+        <aapt:attr name="android:strokeColor">
+            <gradient
+                android:startX="52"
+                android:startY="39"
+                android:endX="75"
+                android:endY="54"
+                android:type="linear">
+                <item android:color="#6ED2A0" android:offset="0" />
+                <item android:color="#7FB8E0" android:offset="0.5" />
+                <item android:color="#95A0FF" android:offset="1" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <!-- Coral reminder / nudge dot above checkmark peak -->
+    <path
+        android:fillColor="#FF7058"
+        android:pathData="M75,39m-3.6,0a3.6,3.6 0,1 1,7.2 0a3.6,3.6 0,1 1,-7.2 0" />
+</vector>

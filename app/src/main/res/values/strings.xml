@@ -1,0 +1,122 @@
+<resources>
+    <string name="app_name">Nudge</string>
+    <string name="widget_today_label">Today\'s Tasks</string>
+    <string name="widget_today_description">Interactive checklist of today\'s tasks.</string>
+    <string name="widget_quick_add_label">Quick Add &amp; Voice</string>
+    <string name="widget_quick_add_description">Quickly add a task by typing or speaking.</string>
+
+    <!-- Navigation -->
+    <string name="nav_today">Today</string>
+    <string name="nav_upcoming">Upcoming</string>
+    <string name="nav_matrix">Matrix</string>
+    <string name="nav_settings">Settings</string>
+
+    <!-- Onboarding & Permissions -->
+    <string name="welcome_title">Welcome to Nudge</string>
+    <string name="welcome_subtitle">Grant Notifications and Exact Alarms so reminders and alarms ring reliably.</string>
+    <string name="perm_notifications_title">Notifications</string>
+    <string name="perm_notifications_desc">Deliver task reminders &amp; daily briefings (Required)</string>
+    <string name="perm_exact_alarm_title">Exact Alarms</string>
+    <string name="perm_exact_alarm_desc">Ring precisely on time even in Doze mode (Required)</string>
+    <string name="perm_fullscreen_title">Full-Screen Alarms</string>
+    <string name="perm_fullscreen_desc">Wake lock screen for Alarm-mode tasks</string>
+    <string name="perm_mic_title">Microphone</string>
+    <string name="perm_mic_desc">Voice task capture &amp; mark-done (English &amp; Tamil)</string>
+    <string name="perm_battery_title">Unrestricted Battery</string>
+    <string name="perm_battery_desc">Prevent Android from stopping scheduled alarms</string>
+    <string name="perm_allow">Allow</string>
+    <string name="perm_ready">Ready</string>
+    <string name="continue_to_app">Continue to Nudge</string>
+    <string name="perm_missing_title">Alarms &amp; notifications blocked</string>
+    <string name="perm_missing_body">Without %1$s, task notifications and alarms will not ring on time. Would you like to grant them now?</string>
+    <string name="perm_grant_now">Grant Now</string>
+    <string name="perm_continue_anyway">Skip for now</string>
+    <string name="mic_permission_needed">Microphone permission is needed to use voice input.</string>
+
+    <!-- Today / Filters -->
+    <string name="filter_today">Today</string>
+    <string name="filter_overdue">Overdue</string>
+    <string name="filter_high_priority">High Priority</string>
+    <string name="filter_all_active">All Active</string>
+    <string name="all_clear">All clear</string>
+    <string name="all_clear_hint">Tap + to capture a task or use the mic.</string>
+    <string name="rollover_btn">Rollover (%1$d)</string>
+    <string name="show_completed_today">Show completed today (%1$d)</string>
+    <string name="hide_completed_today">Hide completed today (%1$d)</string>
+
+    <!-- Upcoming -->
+    <string name="upcoming_title">Upcoming</string>
+    <string name="upcoming_subtitle">Plan calmly ahead</string>
+    <string name="upcoming_empty">No scheduled tasks yet</string>
+
+    <!-- Matrix -->
+    <string name="matrix_title">Matrix</string>
+    <string name="matrix_subtitle">Long-press and drag tasks between quadrants</string>
+    <string name="quadrant_empty">Empty</string>
+
+    <!-- Quick Add -->
+    <string name="new_task">New Task</string>
+    <string name="quick_add_placeholder">e.g. Pay bill tomorrow at 9am !high !alarm</string>
+    <string name="chip_today">Today</string>
+    <string name="chip_tomorrow">Tomorrow</string>
+    <string name="chip_pick_date">Pick Date</string>
+    <string name="chip_pick_time">Pick Time</string>
+    <string name="chip_notify">Notify</string>
+    <string name="chip_alarm">Alarm</string>
+    <string name="show_details">Add subtasks, repeat, or pre-reminder</string>
+    <string name="hide_details">Hide details</string>
+    <string name="save_task">Save Task</string>
+    <string name="alarm_permission_warning">Notifications or Exact Alarms permission is off — this reminder may not ring.</string>
+    <string name="fix_permissions">Fix</string>
+    <string name="voice_prompt">Speak a task or say \"Mark ... as done\"</string>
+    <string name="voice_prompt_tamil">பணியைச் சொல்லுங்கள் அல்லது \"முடிந்தது\" என்று சொல்லுங்கள்</string>
+    <string name="voice_unavailable">No speech recognition service available on this device.</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_subtitle">Customize appearance, language, focus rhythm, and permissions</string>
+    <string name="settings_appearance">Appearance</string>
+    <string name="settings_language">Language / மொழி</string>
+    <string name="settings_voice_language">Voice Recognition Language</string>
+    <string name="settings_focus_timer">Focus Timer</string>
+    <string name="settings_focus">Focus</string>
+    <string name="settings_short_break">Short Break</string>
+    <string name="settings_long_break">Long Break</string>
+    <string name="settings_daily_review">Daily Review</string>
+    <string name="settings_morning_briefing">Morning Briefing</string>
+    <string name="settings_evening_rollover">Evening Rollover</string>
+    <string name="open_daily_review">Open Daily Review now</string>
+    <string name="settings_backup">Backup &amp; Export</string>
+    <string name="settings_backup_desc">Export or restore your tasks offline as JSON (full fidelity) or CSV.</string>
+    <string name="export_json">Export JSON</string>
+    <string name="import_json">Import JSON</string>
+    <string name="export_csv">Export CSV</string>
+    <string name="import_csv">Import CSV</string>
+
+    <!-- Daily Review -->
+    <string name="daily_review_title">Daily Review</string>
+    <string name="review_done_today">Done today</string>
+    <string name="review_due_today">Due today</string>
+    <string name="review_overdue">Overdue</string>
+    <string name="review_overdue_header">Overdue to review</string>
+    <string name="review_rollover_all">Roll over all overdue (%1$d) to Today</string>
+    <string name="review_all_caught_up">Nothing overdue — you\'re all caught up for tomorrow.</string>
+    <string name="review_close">Close Review</string>
+    <string name="action_done">Done</string>
+
+    <!-- Pomodoro -->
+    <string name="pomodoro_general">General focus session</string>
+    <string name="pomodoro_in_progress">In progress</string>
+    <string name="pomodoro_paused">Paused</string>
+    <string name="pomodoro_ready">Ready</string>
+    <string name="pomodoro_today">Today\'s Focus</string>
+    <string name="pomodoro_stats">%1$d sessions · %2$d min</string>
+    <string name="pomodoro_mode_focus">Focus</string>
+    <string name="pomodoro_mode_short">Short Break</string>
+    <string name="pomodoro_mode_long">Long Break</string>
+
+    <!-- Theme Modes -->
+    <string name="theme_system">System</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+</resources>
