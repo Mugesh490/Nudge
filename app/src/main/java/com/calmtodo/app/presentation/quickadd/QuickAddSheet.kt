@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -181,6 +182,7 @@ fun QuickAddSheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
+        modifier = Modifier.statusBarsPadding(),
         containerColor = MaterialTheme.colorScheme.surface,
         shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)
     ) {
@@ -236,22 +238,43 @@ fun QuickAddSheet(
                                 overrideDate = null
                                 overrideTime = null
                             },
-                            label = { Text(DateTimeUtils.formatDueLabel(due, effectiveHasTime)) },
+                            label = {
+                                Text(
+                                    DateTimeUtils.formatDueLabel(
+                                        due,
+                                        effectiveHasTime,
+                                        todayLabel = stringResource(R.string.label_today),
+                                        tomorrowLabel = stringResource(R.string.label_tomorrow),
+                                        yesterdayLabel = stringResource(R.string.label_yesterday)
+                                    )
+                                )
+                            },
                             leadingIcon = { Icon(Icons.Rounded.CalendarToday, null, Modifier.size(16.dp)) },
                             trailingIcon = { Icon(Icons.Rounded.Close, null, Modifier.size(14.dp)) }
                         )
                     }
                     if (effectivePriority != TaskPriority.MEDIUM) {
+                        val priorityLabel = when (effectivePriority) {
+                            TaskPriority.LOW -> stringResource(R.string.priority_low)
+                            TaskPriority.MEDIUM -> stringResource(R.string.priority_medium)
+                            TaskPriority.HIGH -> stringResource(R.string.priority_high)
+                            TaskPriority.URGENT -> stringResource(R.string.priority_urgent)
+                        }
                         AssistChip(
                             onClick = { overridePriority = TaskPriority.MEDIUM },
-                            label = { Text(effectivePriority.label) },
+                            label = { Text(priorityLabel) },
                             leadingIcon = { Icon(Icons.Rounded.Flag, null, Modifier.size(16.dp)) }
                         )
                     }
                     if (effectiveAlert != AlertMode.NONE) {
+                        val alertLabel = if (effectiveAlert == AlertMode.ALARM) {
+                            stringResource(R.string.label_alarm)
+                        } else {
+                            stringResource(R.string.label_notification)
+                        }
                         AssistChip(
                             onClick = { overrideAlertMode = AlertMode.NONE },
-                            label = { Text(effectiveAlert.label) },
+                            label = { Text(alertLabel) },
                             leadingIcon = {
                                 Icon(
                                     if (effectiveAlert == AlertMode.ALARM) Icons.Rounded.Alarm

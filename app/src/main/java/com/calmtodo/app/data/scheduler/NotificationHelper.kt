@@ -13,6 +13,7 @@ import com.calmtodo.app.R
 import com.calmtodo.app.alarm.AlarmActivity
 import com.calmtodo.app.alarm.AlarmConstants
 import com.calmtodo.app.alarm.NotificationActionReceiver
+import com.calmtodo.app.core.util.LocaleHelper
 import com.calmtodo.app.domain.model.Task
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
@@ -24,6 +25,8 @@ class NotificationHelper @Inject constructor(
 ) {
     private val manager: NotificationManager =
         context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+
+    private fun localizedContext(): Context = LocaleHelper.wrapContext(context)
 
     fun createAllChannels() {
         val reminderChannel = NotificationChannel(
@@ -113,10 +116,11 @@ class NotificationHelper @Inject constructor(
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
+        val loc = localizedContext()
         val subtitle = if (isPreReminder) {
-            "Coming up in ${task.reminderConfig.preReminderMinutesBefore} min"
+            loc.getString(R.string.notif_coming_up_mins, task.reminderConfig.preReminderMinutesBefore)
         } else {
-            task.notes.ifBlank { "Task reminder" }
+            task.notes.ifBlank { loc.getString(R.string.notif_task_reminder) }
         }
 
         val notification = NotificationCompat.Builder(context, CHANNEL_REMINDERS)
@@ -127,15 +131,22 @@ class NotificationHelper @Inject constructor(
             .setCategory(NotificationCompat.CATEGORY_REMINDER)
             .setAutoCancel(true)
             .setContentIntent(contentPending)
-            .addAction(0, "Mark Done", donePending)
-            .addAction(0, "Snooze ${snoozeMins}m", snoozePending)
+            .addAction(0, loc.getString(R.string.notif_mark_done), donePending)
+            .addAction(0, loc.getString(R.string.notif_snooze_mins, snoozeMins), snoozePending)
             .build()
 
         manager.notify(notificationIdForTask(task.id), notification)
     }
 
-    fun buildAlarmNotification(taskId: Long, title: String, isPreReminder: Boolean): android.app.Notification {
+    fun buildAlarmNotification(
+        taskId: Long,
+        title: String,
+        isPreReminder: Boolean,
+        snoozeMinutes: Int = 10
+    ): android.app.Notification {
         createAllChannels()
+        val loc = localizedContext()
+        val safeSnooze = snoozeMinutes.coerceAtLeast(1)
         val fullScreenIntent = Intent(context, AlarmActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or
                 Intent.FLAG_ACTIVITY_CLEAR_TOP or
@@ -165,7 +176,7 @@ class NotificationHelper @Inject constructor(
         val snoozeIntent = Intent(context, NotificationActionReceiver::class.java).apply {
             action = AlarmConstants.ACTION_SNOOZE
             putExtra(AlarmConstants.EXTRA_TASK_ID, taskId)
-            putExtra(AlarmConstants.EXTRA_SNOOZE_MINUTES, 10)
+            putExtra(AlarmConstants.EXTRA_SNOOZE_MINUTES, safeSnooze)
             putExtra(AlarmConstants.EXTRA_IS_ALARM, true)
         }
         val snoozePending = PendingIntent.getBroadcast(
@@ -177,16 +188,19 @@ class NotificationHelper @Inject constructor(
 
         return NotificationCompat.Builder(context, CHANNEL_ALARMS)
             .setSmallIcon(R.drawable.ic_launcher_foreground)
-            .setContentTitle(if (isPreReminder) "Upcoming: $title" else title)
-            .setContentText(if (isPreReminder) "Pre-reminder alarm" else "Tap to open alarm")
+            .setContentTitle(if (isPreReminder) loc.getString(R.string.notif_upcoming_prefix, title) else title)
+            .setContentText(
+                if (isPreReminder) loc.getString(R.string.alarm_pre_reminder_label)
+                else loc.getString(R.string.notif_tap_to_open_alarm)
+            )
             .setPriority(NotificationCompat.PRIORITY_MAX)
             .setCategory(NotificationCompat.CATEGORY_ALARM)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setOngoing(true)
             .setFullScreenIntent(fullScreenPending, true)
             .setContentIntent(fullScreenPending)
-            .addAction(0, "Complete", donePending)
-            .addAction(0, "Snooze 10m", snoozePending)
+            .addAction(0, loc.getString(R.string.notif_complete), donePending)
+            .addAction(0, loc.getString(R.string.notif_snooze_mins, safeSnooze), snoozePending)
             .build()
     }
 
@@ -232,6 +246,7 @@ class NotificationHelper @Inject constructor(
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
+        val loc = localizedContext()
         return NotificationCompat.Builder(context, CHANNEL_FOCUS)
             .setSmallIcon(R.drawable.ic_launcher_foreground)
             .setContentTitle(title)
@@ -240,8 +255,12 @@ class NotificationHelper @Inject constructor(
             .setOnlyAlertOnce(true)
             .setSilent(true)
             .setContentIntent(contentPending)
-            .addAction(0, if (isRunning) "Pause" else "Resume", pauseOrResumeIntent)
-            .addAction(0, "Stop", stopIntent)
+            .addAction(
+                0,
+                loc.getString(if (isRunning) R.string.notif_pause else R.string.notif_resume),
+                pauseOrResumeIntent
+            )
+            .addAction(0, loc.getString(R.string.notif_stop), stopIntent)
             .build()
     }
 

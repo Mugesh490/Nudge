@@ -7,6 +7,7 @@ import android.os.Bundle
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
@@ -22,6 +23,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
@@ -42,10 +44,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.lifecycleScope
+import com.calmtodo.app.R
 import com.calmtodo.app.core.theme.AccentCoral
 import com.calmtodo.app.core.theme.AccentSage
 import com.calmtodo.app.core.theme.CalmTodoTheme
@@ -72,6 +76,7 @@ class AlarmActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {
             setShowWhenLocked(true)
             setTurnScreenOn(true)
@@ -92,7 +97,10 @@ class AlarmActivity : ComponentActivity() {
             CalmTodoTheme(themeMode = ThemeMode.DARK) {
                 AlarmFullScreenUI(
                     title = title,
-                    subtitle = if (isPreReminder) "Pre-Reminder Alarm" else "Task Alarm",
+                    subtitle = stringResource(
+                        if (isPreReminder) R.string.alarm_pre_reminder_label
+                        else R.string.alarm_task_label
+                    ),
                     onSnooze = {
                         stopService(Intent(this, AlarmSoundService::class.java))
                         notificationHelper.cancelTaskNotification(taskId)
@@ -141,7 +149,8 @@ private fun AlarmFullScreenUI(
         modifier = Modifier
             .fillMaxSize()
             .background(Color(0xFF0E1116))
-            .padding(horizontal = 28.dp, vertical = 48.dp),
+            .safeDrawingPadding()
+            .padding(horizontal = 28.dp, vertical = 28.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.SpaceBetween
     ) {
@@ -197,7 +206,7 @@ private fun AlarmFullScreenUI(
             ) {
                 Icon(Icons.Rounded.Check, null)
                 Spacer(Modifier.width(8.dp))
-                Text("Complete Task", style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(R.string.alarm_complete_task), style = MaterialTheme.typography.titleMedium)
             }
             OutlinedButton(
                 onClick = onSnooze,
@@ -207,7 +216,7 @@ private fun AlarmFullScreenUI(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Rounded.Snooze, null, tint = Color.White)
                     Spacer(Modifier.width(8.dp))
-                    Text("Snooze", style = MaterialTheme.typography.titleMedium, color = Color.White)
+                    Text(stringResource(R.string.alarm_snooze), style = MaterialTheme.typography.titleMedium, color = Color.White)
                 }
             }
         }

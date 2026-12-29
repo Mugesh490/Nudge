@@ -269,16 +269,21 @@ fun ActivePomodoroBanner(
                     modifier = Modifier.size(20.dp)
                 )
                 Spacer(Modifier.width(10.dp))
+                val modeLabel = when (state.mode) {
+                    PomodoroMode.FOCUS -> stringResource(R.string.pomodoro_mode_focus)
+                    PomodoroMode.SHORT_BREAK -> stringResource(R.string.pomodoro_mode_short)
+                    PomodoroMode.LONG_BREAK -> stringResource(R.string.pomodoro_mode_long)
+                }
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = state.taskTitle?.takeIf { it.isNotBlank() } ?: state.mode.label,
+                        text = state.taskTitle?.takeIf { it.isNotBlank() } ?: modeLabel,
                         style = MaterialTheme.typography.labelLarge,
                         color = MaterialTheme.colorScheme.onPrimaryContainer,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
                     Text(
-                        text = "${state.mode.label} · ${DateTimeUtils.formatCountdown(state.remainingSeconds)}",
+                        text = "$modeLabel · ${DateTimeUtils.formatCountdown(state.remainingSeconds)}",
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f)
                     )

@@ -48,7 +48,10 @@ object DateTimeUtils {
         dueAtMillis: Long?,
         hasExplicitTime: Boolean,
         nowMillis: Long = System.currentTimeMillis(),
-        zoneId: ZoneId = ZoneId.systemDefault()
+        zoneId: ZoneId = ZoneId.systemDefault(),
+        todayLabel: String = "Today",
+        tomorrowLabel: String = "Tomorrow",
+        yesterdayLabel: String = "Yesterday"
     ): String {
         if (dueAtMillis == null) return ""
         val dateTime = toLocalDateTime(dueAtMillis, zoneId)
@@ -56,9 +59,9 @@ object DateTimeUtils {
         val today = toLocalDate(nowMillis, zoneId)
 
         val datePart = when {
-            date == today -> "Today"
-            date == today.plusDays(1) -> "Tomorrow"
-            date == today.minusDays(1) -> "Yesterday"
+            date == today -> todayLabel
+            date == today.plusDays(1) -> tomorrowLabel
+            date == today.minusDays(1) -> yesterdayLabel
             date.year == today.year -> date.format(shortDateFormatter)
             else -> date.format(fullDateFormatter)
         }

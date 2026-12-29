@@ -6,8 +6,11 @@ import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.os.Build
 import android.os.IBinder
+import com.calmtodo.app.R
 import com.calmtodo.app.core.util.DateTimeUtils
+import com.calmtodo.app.core.util.LocaleHelper
 import com.calmtodo.app.data.scheduler.NotificationHelper
+import com.calmtodo.app.domain.model.PomodoroMode
 import com.calmtodo.app.domain.pomodoro.PomodoroTimerState
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.CoroutineScope
@@ -73,13 +76,19 @@ class PomodoroForegroundService : Service() {
     }
 
     private fun buildNotification(state: PomodoroTimerState): android.app.Notification {
+        val loc = LocaleHelper.wrapContext(this)
+        val modeLabel = when (state.mode) {
+            PomodoroMode.FOCUS -> loc.getString(R.string.pomodoro_mode_focus)
+            PomodoroMode.SHORT_BREAK -> loc.getString(R.string.pomodoro_mode_short)
+            PomodoroMode.LONG_BREAK -> loc.getString(R.string.pomodoro_mode_long)
+        }
         val label = if (state.taskTitle.isNullOrBlank()) {
-            state.mode.label
+            modeLabel
         } else {
-            "${state.mode.label} · ${state.taskTitle}"
+            "$modeLabel · ${state.taskTitle}"
         }
         val countdown = DateTimeUtils.formatCountdown(state.remainingSeconds) +
-            if (state.isRunning) "" else " (Paused)"
+            if (state.isRunning) "" else " ${loc.getString(R.string.notif_paused_suffix)}"
 
         val toggleAction = if (state.isRunning) ACTION_PAUSE else ACTION_RESUME
         val toggleIntent = PendingIntent.getService(

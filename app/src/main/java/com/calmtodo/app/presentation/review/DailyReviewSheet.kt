@@ -2,8 +2,10 @@ package com.calmtodo.app.presentation.review
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -34,6 +36,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.calmtodo.app.R
@@ -103,26 +106,28 @@ fun DailyReviewSheet(
             }
 
             Row(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(IntrinsicSize.Max),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 StatChip(
                     label = stringResource(R.string.review_done_today),
                     value = completedToday.size.toString(),
                     accent = AccentSage,
-                    modifier = Modifier.weight(1f)
+                    modifier = Modifier.weight(1f).fillMaxHeight()
                 )
                 StatChip(
                     label = stringResource(R.string.review_due_today),
                     value = dueTodayCount.toString(),
                     accent = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.weight(1f)
+                    modifier = Modifier.weight(1f).fillMaxHeight()
                 )
                 StatChip(
                     label = stringResource(R.string.review_overdue),
                     value = overdueTasks.size.toString(),
                     accent = if (overdueTasks.isNotEmpty()) AccentCoral else MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.weight(1f)
+                    modifier = Modifier.weight(1f).fillMaxHeight()
                 )
             }
 
@@ -148,7 +153,14 @@ fun DailyReviewSheet(
                                 overflow = TextOverflow.Ellipsis
                             )
                             Text(
-                                text = DateTimeUtils.formatDueLabel(task.dueAtMillis, task.hasExplicitTime, now),
+                                text = DateTimeUtils.formatDueLabel(
+                                    task.dueAtMillis,
+                                    task.hasExplicitTime,
+                                    now,
+                                    todayLabel = stringResource(R.string.label_today),
+                                    tomorrowLabel = stringResource(R.string.label_tomorrow),
+                                    yesterdayLabel = stringResource(R.string.label_yesterday)
+                                ),
                                 style = MaterialTheme.typography.labelMedium,
                                 color = AccentCoral
                             )
@@ -209,7 +221,7 @@ fun DailyReviewSheet(
             if (completedToday.isNotEmpty()) {
                 HorizontalDivider()
                 Text(
-                    "Completed today (${completedToday.size})",
+                    stringResource(R.string.show_completed_today, completedToday.size),
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -262,7 +274,9 @@ private fun StatChip(
                 text = label,
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1
+                textAlign = TextAlign.Center,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
             )
         }
     }

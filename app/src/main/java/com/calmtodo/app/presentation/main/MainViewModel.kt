@@ -466,6 +466,12 @@ class MainViewModel @Inject constructor(
         }
     }
 
+    fun refreshInstallPermissionState() {
+        if (_updateState.value.awaitingInstallPermission && appUpdateManager.canInstallPackages()) {
+            _updateState.update { it.copy(awaitingInstallPermission = false) }
+        }
+    }
+
     fun dismissUpdateDialog() {
         updateDownloadJob?.cancel()
         updateDownloadJob = null

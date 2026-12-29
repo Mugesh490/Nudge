@@ -69,9 +69,11 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.calmtodo.app.R
 import com.calmtodo.app.core.theme.AccentAmber
 import com.calmtodo.app.core.theme.AccentCoral
 import com.calmtodo.app.core.theme.AccentSage
@@ -282,7 +284,13 @@ fun TaskCard(
                             task.dueAtMillis?.let { due ->
                                 MetaPill(
                                     icon = Icons.Rounded.Schedule,
-                                    text = DateTimeUtils.formatDueLabel(due, task.hasExplicitTime),
+                                    text = DateTimeUtils.formatDueLabel(
+                                        due,
+                                        task.hasExplicitTime,
+                                        todayLabel = stringResource(R.string.label_today),
+                                        tomorrowLabel = stringResource(R.string.label_tomorrow),
+                                        yesterdayLabel = stringResource(R.string.label_yesterday)
+                                    ),
                                     tint = if (isOverdue) AccentCoral else MaterialTheme.colorScheme.onSurfaceVariant,
                                     container = if (isOverdue) AccentCoral.copy(alpha = 0.12f)
                                     else MaterialTheme.colorScheme.surfaceVariant
@@ -291,14 +299,14 @@ fun TaskCard(
                             if (task.reminderConfig.alertMode == AlertMode.ALARM) {
                                 MetaPill(
                                     icon = Icons.Rounded.Alarm,
-                                    text = "Alarm",
+                                    text = stringResource(R.string.label_alarm),
                                     tint = AccentCoral,
                                     container = AccentCoral.copy(alpha = 0.12f)
                                 )
                             } else if (task.reminderConfig.alertMode == AlertMode.NOTIFICATION) {
                                 MetaPill(
                                     icon = Icons.Rounded.NotificationsActive,
-                                    text = "Notify",
+                                    text = stringResource(R.string.label_notify),
                                     tint = MaterialTheme.colorScheme.primary,
                                     container = MaterialTheme.colorScheme.primaryContainer
                                 )
@@ -323,7 +331,10 @@ fun TaskCard(
                     }
                 }
 
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(2.dp)
+                ) {
                     if (!task.isCompleted) {
                         IconButton(
                             onClick = onStartPomodoro,
@@ -355,7 +366,9 @@ fun TaskCard(
                             imageVector = Icons.Rounded.DragHandle,
                             contentDescription = "Reorder",
                             tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.55f),
-                            modifier = dragModifier.size(20.dp)
+                            modifier = dragModifier
+                                .padding(horizontal = 2.dp)
+                                .size(20.dp)
                         )
                     }
                 }
@@ -507,13 +520,13 @@ fun SwipeableTaskRow(
             ) {
                 if (direction == SwipeToDismissBoxValue.StartToEnd) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Icon(Icons.Rounded.Check, contentDescription = "Done", tint = AccentSage)
-                        Text("Done", color = AccentSage, style = MaterialTheme.typography.labelLarge)
+                        Icon(Icons.Rounded.Check, contentDescription = stringResource(R.string.swipe_done), tint = AccentSage)
+                        Text(stringResource(R.string.swipe_done), color = AccentSage, style = MaterialTheme.typography.labelLarge)
                     }
                 } else if (direction == SwipeToDismissBoxValue.EndToStart) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Text("Reschedule / Delete", color = AccentCoral, style = MaterialTheme.typography.labelLarge)
-                        Icon(Icons.Rounded.DeleteOutline, contentDescription = "Actions", tint = AccentCoral)
+                        Text(stringResource(R.string.swipe_actions), color = AccentCoral, style = MaterialTheme.typography.labelLarge)
+                        Icon(Icons.Rounded.DeleteOutline, contentDescription = stringResource(R.string.swipe_actions), tint = AccentCoral)
                     }
                 }
             }

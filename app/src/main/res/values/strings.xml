@@ -135,4 +135,49 @@
     <string name="update_install_permission_hint">Allow \"Install unknown apps\" for Nudge, then tap Install.</string>
     <string name="update_up_to_date">You\'re on the latest version (v%1$s)</string>
     <string name="update_check_failed">Couldn\'t check for updates right now.</string>
+
+    <!-- Common labels / Badges -->
+    <string name="label_today">Today</string>
+    <string name="label_tomorrow">Tomorrow</string>
+    <string name="label_yesterday">Yesterday</string>
+    <string name="label_alarm">Alarm</string>
+    <string name="label_notify">Notify</string>
+    <string name="label_notification">Notification</string>
+    <string name="minutes_short">%1$d min</string>
+    <string name="swipe_done">Done</string>
+    <string name="swipe_actions">Reschedule / Delete</string>
+
+    <!-- Priorities -->
+    <string name="priority_low">Low</string>
+    <string name="priority_medium">Medium</string>
+    <string name="priority_high">High</string>
+    <string name="priority_urgent">Urgent</string>
+
+    <!-- Matrix Quadrants -->
+    <string name="quadrant_do_first_title">Do First</string>
+    <string name="quadrant_do_first_subtitle">Urgent &amp; Important</string>
+    <string name="quadrant_schedule_title">Schedule</string>
+    <string name="quadrant_schedule_subtitle">Important, Not Urgent</string>
+    <string name="quadrant_delegate_title">Delegate</string>
+    <string name="quadrant_delegate_subtitle">Urgent, Not Important</string>
+    <string name="quadrant_eliminate_title">Eliminate</string>
+    <string name="quadrant_eliminate_subtitle">Neither</string>
+    <string name="quadrant_drop_here">Drop here</string>
+
+    <!-- Alarm & Notifications -->
+    <string name="alarm_task_label">Task Alarm</string>
+    <string name="alarm_pre_reminder_label">Pre-Reminder Alarm</string>
+    <string name="alarm_complete_task">Complete Task</string>
+    <string name="alarm_snooze">Snooze</string>
+    <string name="notif_mark_done">Mark Done</string>
+    <string name="notif_snooze_mins">Snooze %1$dm</string>
+    <string name="notif_complete">Complete</string>
+    <string name="notif_pause">Pause</string>
+    <string name="notif_resume">Resume</string>
+    <string name="notif_stop">Stop</string>
+    <string name="notif_task_reminder">Task reminder</string>
+    <string name="notif_coming_up_mins">Coming up in %1$d min</string>
+    <string name="notif_upcoming_prefix">Upcoming: %1$s</string>
+    <string name="notif_tap_to_open_alarm">Tap to open alarm</string>
+    <string name="notif_paused_suffix">(Paused)</string>
 </resources>

@@ -34,8 +34,9 @@ class AlarmSoundService : Service() {
         val taskId = intent?.getLongExtra(AlarmConstants.EXTRA_TASK_ID, -1L) ?: -1L
         val title = intent?.getStringExtra(AlarmConstants.EXTRA_TASK_TITLE) ?: "Task Alarm"
         val isPreReminder = intent?.getBooleanExtra(AlarmConstants.EXTRA_IS_PRE_REMINDER, false) ?: false
+        val snoozeMinutes = (intent?.getIntExtra(AlarmConstants.EXTRA_SNOOZE_MINUTES, 10) ?: 10).coerceAtLeast(1)
 
-        val notification = notificationHelper.buildAlarmNotification(taskId, title, isPreReminder)
+        val notification = notificationHelper.buildAlarmNotification(taskId, title, isPreReminder, snoozeMinutes)
         startForeground(NotificationHelper.alarmNotificationIdForTask(taskId), notification)
 
         startAlarmSound()

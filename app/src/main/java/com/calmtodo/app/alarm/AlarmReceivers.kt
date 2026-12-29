@@ -50,6 +50,10 @@ class AlarmReceiver : BroadcastReceiver() {
                             putExtra(AlarmConstants.EXTRA_TASK_ID, task.id)
                             putExtra(AlarmConstants.EXTRA_TASK_TITLE, task.title)
                             putExtra(AlarmConstants.EXTRA_IS_PRE_REMINDER, isPreReminder)
+                            putExtra(
+                                AlarmConstants.EXTRA_SNOOZE_MINUTES,
+                                task.reminderConfig.snoozeMinutes.coerceAtLeast(1)
+                            )
                         }
                         ContextCompat.startForegroundService(context, serviceIntent)
                     } else {
@@ -87,6 +91,10 @@ class EscalationReceiver : BroadcastReceiver() {
                         putExtra(AlarmConstants.EXTRA_TASK_ID, task.id)
                         putExtra(AlarmConstants.EXTRA_TASK_TITLE, task.title)
                         putExtra(AlarmConstants.EXTRA_IS_PRE_REMINDER, false)
+                        putExtra(
+                            AlarmConstants.EXTRA_SNOOZE_MINUTES,
+                            task.reminderConfig.snoozeMinutes.coerceAtLeast(1)
+                        )
                     }
                     ContextCompat.startForegroundService(context, serviceIntent)
                 }

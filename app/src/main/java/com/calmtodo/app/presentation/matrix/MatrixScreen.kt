@@ -214,11 +214,19 @@ private fun QuadrantCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    quadrant.title,
+                    stringResource(
+                        when (quadrant) {
+                            EisenhowerQuadrant.DO_FIRST -> R.string.quadrant_do_first_title
+                            EisenhowerQuadrant.SCHEDULE -> R.string.quadrant_schedule_title
+                            EisenhowerQuadrant.DELEGATE -> R.string.quadrant_delegate_title
+                            EisenhowerQuadrant.ELIMINATE -> R.string.quadrant_eliminate_title
+                        }
+                    ),
                     style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
                     color = accent,
                     maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f, fill = false)
                 )
                 Surface(
                     shape = RoundedCornerShape(8.dp),
@@ -233,7 +241,14 @@ private fun QuadrantCard(
                 }
             }
             Text(
-                quadrant.subtitle,
+                stringResource(
+                    when (quadrant) {
+                        EisenhowerQuadrant.DO_FIRST -> R.string.quadrant_do_first_subtitle
+                        EisenhowerQuadrant.SCHEDULE -> R.string.quadrant_schedule_subtitle
+                        EisenhowerQuadrant.DELEGATE -> R.string.quadrant_delegate_subtitle
+                        EisenhowerQuadrant.ELIMINATE -> R.string.quadrant_eliminate_subtitle
+                    }
+                ),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
@@ -244,7 +259,7 @@ private fun QuadrantCard(
             if (tasks.isEmpty()) {
                 Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     Text(
-                        if (isTargeted) "Drop here" else stringResource(R.string.quadrant_empty),
+                        if (isTargeted) stringResource(R.string.quadrant_drop_here) else stringResource(R.string.quadrant_empty),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
                     )

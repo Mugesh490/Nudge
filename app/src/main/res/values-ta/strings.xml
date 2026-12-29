@@ -135,4 +135,49 @@
     <string name="update_install_permission_hint">Nudge-க்கு \"அறியப்படாத செயலிகளை நிறுவு\" அனுமதியை வழங்கி, பின்னர் நிறுவு என்பதைத் தட்டவும்.</string>
     <string name="update_up_to_date">நீங்கள் சமீபத்திய பதிப்பில் உள்ளீர்கள் (v%1$s)</string>
     <string name="update_check_failed">இப்போது புதுப்பிப்புகளைச் சரிபார்க்க முடியவில்லை.</string>
+
+    <!-- Common labels / Badges -->
+    <string name="label_today">இன்று</string>
+    <string name="label_tomorrow">நாளை</string>
+    <string name="label_yesterday">நேற்று</string>
+    <string name="label_alarm">அலாரம்</string>
+    <string name="label_notify">அறிவிப்பு</string>
+    <string name="label_notification">அறிவிப்பு</string>
+    <string name="minutes_short">%1$d நிமி</string>
+    <string name="swipe_done">முடிந்தது</string>
+    <string name="swipe_actions">மாற்று / நீக்கு</string>
+
+    <!-- Priorities -->
+    <string name="priority_low">குறைவு</string>
+    <string name="priority_medium">நடுத்தரம்</string>
+    <string name="priority_high">அதிகம்</string>
+    <string name="priority_urgent">அவசரம்</string>
+
+    <!-- Matrix Quadrants -->
+    <string name="quadrant_do_first_title">உடனே செய்</string>
+    <string name="quadrant_do_first_subtitle">அவசரம் &amp; முக்கியம்</string>
+    <string name="quadrant_schedule_title">திட்டமிடு</string>
+    <string name="quadrant_schedule_subtitle">முக்கியம், அவசரமில்லை</string>
+    <string name="quadrant_delegate_title">ஒப்படை</string>
+    <string name="quadrant_delegate_subtitle">அவசரம், முக்கியமில்லை</string>
+    <string name="quadrant_eliminate_title">தவிர்த்துவிடு</string>
+    <string name="quadrant_eliminate_subtitle">இரண்டுமில்லை</string>
+    <string name="quadrant_drop_here">இங்கே விடு</string>
+
+    <!-- Alarm & Notifications -->
+    <string name="alarm_task_label">பணி அலாரம்</string>
+    <string name="alarm_pre_reminder_label">முன்-நினைவூட்டல் அலாரம்</string>
+    <string name="alarm_complete_task">பணியை முடி</string>
+    <string name="alarm_snooze">ஒத்திவை</string>
+    <string name="notif_mark_done">முடிந்தது</string>
+    <string name="notif_snooze_mins">%1$d நிமி ஒத்திவை</string>
+    <string name="notif_complete">முடி</string>
+    <string name="notif_pause">இடைநிறுத்து</string>
+    <string name="notif_resume">தொடர்</string>
+    <string name="notif_stop">நிறுத்து</string>
+    <string name="notif_task_reminder">பணி நினைவூட்டல்</string>
+    <string name="notif_coming_up_mins">%1$d நிமிடங்களில் வருகிறது</string>
+    <string name="notif_upcoming_prefix">அடுத்து: %1$s</string>
+    <string name="notif_tap_to_open_alarm">அலாரத்தைத் திறக்க தட்டவும்</string>
+    <string name="notif_paused_suffix">(நிறுத்தப்பட்டது)</string>
 </resources>
