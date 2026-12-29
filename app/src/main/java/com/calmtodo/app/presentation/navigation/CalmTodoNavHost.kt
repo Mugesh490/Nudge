@@ -66,6 +66,9 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.CircularProgressIndicator
+import com.calmtodo.app.BuildConfig
 import com.calmtodo.app.R
 import com.calmtodo.app.core.datastore.AppSettings
 import com.calmtodo.app.core.util.DateTimeUtils
@@ -86,6 +89,8 @@ import com.calmtodo.app.presentation.taskdetail.TaskDetailSheet
 import com.calmtodo.app.presentation.today.TaskQuickActionsDialog
 import com.calmtodo.app.presentation.today.TodayScreen
 import com.calmtodo.app.presentation.upcoming.UpcomingScreen
+import com.calmtodo.app.presentation.updater.UpdateAvailableDialog
+import com.calmtodo.app.presentation.updater.UpdateUiState
 import com.calmtodo.app.presentation.voice.rememberVoiceCaptureController
 import kotlinx.coroutines.launch
 
@@ -125,6 +130,7 @@ fun CalmTodoNavHost(
     val selectedFilter by viewModel.selectedFilter.collectAsState()
     val pomodoroState by viewModel.pomodoroState.collectAsState()
     val pomodoroSessions by viewModel.pomodoroSessions.collectAsState()
+    val updateState by viewModel.updateState.collectAsState()
 
     val context = LocalContext.current
     val activity = context as? Activity
@@ -401,6 +407,7 @@ fun CalmTodoNavHost(
 
                 SettingsScreen(
                     settings = settings,
+                    updateState = updateState,
                     onSetThemeMode = viewModel::setThemeMode,
                     onSetLanguage = { lang ->
                         viewModel.setLanguage(lang)
@@ -414,7 +421,8 @@ fun CalmTodoNavHost(
                     onExportJson = { exportJsonLauncher.launch("nudge-backup.json") },
                     onImportJson = { importJsonLauncher.launch(arrayOf("application/json", "*/*")) },
                     onExportCsv = { exportCsvLauncher.launch("nudge-backup.csv") },
-                    onImportCsv = { importCsvLauncher.launch(arrayOf("text/csv", "text/comma-separated-values", "*/*")) }
+                    onImportCsv = { importCsvLauncher.launch(arrayOf("text/csv", "text/comma-separated-values", "*/*")) },
+                    onCheckForUpdates = { viewModel.checkForUpdates(manual = true) }
                 )
             }
         }
@@ -498,11 +506,20 @@ fun CalmTodoNavHost(
             onDismiss = { showDailyReviewSheet = false }
         )
     }
+
+    if (updateState.availableUpdate != null) {
+        UpdateAvailableDialog(
+            state = updateState,
+            onUpdateNow = viewModel::startOrInstallUpdate,
+            onDismiss = viewModel::dismissUpdateDialog
+        )
+    }
 }
 
 @Composable
 private fun SettingsScreen(
     settings: AppSettings,
+    updateState: UpdateUiState,
     onSetThemeMode: (ThemeMode) -> Unit,
     onSetLanguage: (AppLanguage) -> Unit,
     onSetVoiceLanguage: (AppLanguage) -> Unit,
@@ -513,7 +530,8 @@ private fun SettingsScreen(
     onExportJson: () -> Unit,
     onImportJson: () -> Unit,
     onExportCsv: () -> Unit,
-    onImportCsv: () -> Unit
+    onImportCsv: () -> Unit,
+    onCheckForUpdates: () -> Unit
 ) {
     Column(
         modifier = Modifier
@@ -778,6 +796,48 @@ private fun SettingsScreen(
         ) {
             Column(modifier = Modifier.padding(16.dp).fillMaxWidth()) {
                 PermissionChecklistSection()
+            }
+        }
+
+        Card(
+            shape = RoundedCornerShape(16.dp),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+        ) {
+            Row(
+                modifier = Modifier
+                    .padding(16.dp)
+                    .fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        stringResource(R.string.settings_updates),
+                        style = MaterialTheme.typography.titleMedium
+                    )
+                    Text(
+                        stringResource(R.string.settings_current_version, BuildConfig.VERSION_NAME),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                Spacer(Modifier.width(12.dp))
+                FilledTonalButton(
+                    onClick = onCheckForUpdates,
+                    enabled = !updateState.isChecking && !updateState.isDownloading,
+                    shape = RoundedCornerShape(12.dp)
+                ) {
+                    if (updateState.isChecking) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(16.dp),
+                            strokeWidth = 2.dp
+                        )
+                        Spacer(Modifier.width(8.dp))
+                        Text(stringResource(R.string.checking_for_updates))
+                    } else {
+                        Text(stringResource(R.string.check_for_updates))
+                    }
+                }
             }
         }
 

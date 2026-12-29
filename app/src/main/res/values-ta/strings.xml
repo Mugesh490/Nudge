@@ -119,4 +119,20 @@
     <string name="theme_system">கணினி</string>
     <string name="theme_light">ஒளி</string>
     <string name="theme_dark">இருள்</string>
+
+    <!-- App Updates -->
+    <string name="settings_updates">பயன்பாட்டு புதுப்பிப்புகள்</string>
+    <string name="settings_current_version">தற்போதைய பதிப்பு: v%1$s</string>
+    <string name="check_for_updates">புதுப்பிப்புகளைச் சரிபார்</string>
+    <string name="checking_for_updates">சரிபார்க்கிறது…</string>
+    <string name="update_available_title">புதிய பதிப்பு உள்ளது</string>
+    <string name="update_no_notes">பிழை திருத்தங்கள் மற்றும் மேம்பாடுகள்.</string>
+    <string name="update_downloading">புதுப்பிப்பு பதிவிறக்கம் ஆகிறது…</string>
+    <string name="update_now">இப்போது புதுப்பி</string>
+    <string name="update_install_now">நிறுவு</string>
+    <string name="update_retry">மீண்டும் முயற்சி</string>
+    <string name="update_later">பின்னர்</string>
+    <string name="update_install_permission_hint">Nudge-க்கு \"அறியப்படாத செயலிகளை நிறுவு\" அனுமதியை வழங்கி, பின்னர் நிறுவு என்பதைத் தட்டவும்.</string>
+    <string name="update_up_to_date">நீங்கள் சமீபத்திய பதிப்பில் உள்ளீர்கள் (v%1$s)</string>
+    <string name="update_check_failed">இப்போது புதுப்பிப்புகளைச் சரிபார்க்க முடியவில்லை.</string>
 </resources>
