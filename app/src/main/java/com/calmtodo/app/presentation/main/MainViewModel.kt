@@ -4,15 +4,10 @@ import android.content.Context
 import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.calmtodo.app.BuildConfig
-import com.calmtodo.app.R
 import com.calmtodo.app.core.datastore.AppPreferencesRepository
 import com.calmtodo.app.core.datastore.AppSettings
 import com.calmtodo.app.core.util.DateTimeUtils
 import com.calmtodo.app.data.scheduler.DailyReviewScheduler
-import com.calmtodo.app.data.updater.AppUpdateManager
-import com.calmtodo.app.data.updater.UpdateCheckResult
-import com.calmtodo.app.data.updater.UpdateDownloadEvent
 import com.calmtodo.app.domain.model.AppLanguage
 import com.calmtodo.app.domain.model.EisenhowerQuadrant
 import com.calmtodo.app.domain.model.PomodoroMode
@@ -28,12 +23,10 @@ import com.calmtodo.app.domain.voice.FuzzyTaskMatcher
 import com.calmtodo.app.domain.voice.VoiceIntent
 import com.calmtodo.app.presentation.pomodoro.PomodoroTimerManager
 import com.calmtodo.app.presentation.today.SmartFilter
-import com.calmtodo.app.presentation.updater.UpdateUiState
 import com.calmtodo.app.widget.WidgetRefresher
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -41,9 +34,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.time.LocalDate
@@ -65,8 +56,7 @@ class MainViewModel @Inject constructor(
     private val prefs: AppPreferencesRepository,
     private val pomodoroManager: PomodoroTimerManager,
     private val dailyReviewScheduler: DailyReviewScheduler,
-    private val widgetRefresher: WidgetRefresher,
-    private val appUpdateManager: AppUpdateManager
+    private val widgetRefresher: WidgetRefresher
 ) : ViewModel() {
 
     val tasks: StateFlow<List<Task>> = taskRepository.observeAllTasks()
@@ -85,10 +75,6 @@ class MainViewModel @Inject constructor(
 
     private val _selectedFilter = MutableStateFlow(SmartFilter.TODAY)
     val selectedFilter: StateFlow<SmartFilter> = _selectedFilter.asStateFlow()
-
-    private val _updateState = MutableStateFlow(UpdateUiState())
-    val updateState: StateFlow<UpdateUiState> = _updateState.asStateFlow()
-    private var updateDownloadJob: Job? = null
 
     private val _events = MutableSharedFlow<MainUiEvent>()
     val events: SharedFlow<MainUiEvent> = _events.asSharedFlow()
@@ -116,12 +102,6 @@ class MainViewModel @Inject constructor(
         viewModelScope.launch {
             taskRepository.observeAllTasks().collect {
                 widgetRefresher.refreshAll(appContext)
-            }
-        }
-        viewModelScope.launch {
-            val lastCheck = prefs.settingsFlow.first().lastUpdateCheckMillis
-            if (System.currentTimeMillis() - lastCheck >= AppUpdateManager.UPDATE_CHECK_INTERVAL_MS) {
-                checkForUpdates(manual = false)
             }
         }
     }
@@ -374,107 +354,5 @@ class MainViewModel @Inject constructor(
                 }
             }
         }
-    }
-
-    fun checkForUpdates(manual: Boolean) {
-        val current = _updateState.value
-        if (current.isChecking || current.isDownloading) return
-
-        viewModelScope.launch {
-            if (manual) {
-                _updateState.update { it.copy(isChecking = true, errorMessage = null) }
-            }
-            when (val result = appUpdateManager.checkForUpdate()) {
-                is UpdateCheckResult.Available -> {
-                    prefs.setLastUpdateCheckMillis(System.currentTimeMillis())
-                    _updateState.value = UpdateUiState(availableUpdate = result.info)
-                }
-                UpdateCheckResult.UpToDate -> {
-                    prefs.setLastUpdateCheckMillis(System.currentTimeMillis())
-                    _updateState.update { it.copy(isChecking = false) }
-                    if (manual) {
-                        _events.emit(
-                            MainUiEvent.ShowMessage(
-                                appContext.getString(R.string.update_up_to_date, BuildConfig.VERSION_NAME)
-                            )
-                        )
-                    }
-                }
-                is UpdateCheckResult.Failed -> {
-                    _updateState.update { it.copy(isChecking = false) }
-                    if (manual) {
-                        _events.emit(
-                            MainUiEvent.ShowMessage(appContext.getString(R.string.update_check_failed))
-                        )
-                    }
-                }
-            }
-        }
-    }
-
-    fun startOrInstallUpdate() {
-        val current = _updateState.value
-        val existingApk = current.downloadedApk
-        if (existingApk != null && existingApk.exists()) {
-            val launched = runCatching { appUpdateManager.installOrRequestPermission(existingApk) }
-                .getOrDefault(false)
-            _updateState.update { it.copy(awaitingInstallPermission = !launched) }
-            return
-        }
-
-        val info = current.availableUpdate ?: return
-        if (current.isDownloading) return
-
-        updateDownloadJob?.cancel()
-        updateDownloadJob = viewModelScope.launch {
-            _updateState.update {
-                it.copy(
-                    isDownloading = true,
-                    downloadProgress = 0f,
-                    awaitingInstallPermission = false,
-                    errorMessage = null
-                )
-            }
-            appUpdateManager.downloadUpdate(info.downloadUrl).collect { event ->
-                when (event) {
-                    is UpdateDownloadEvent.Progress -> {
-                        _updateState.update { it.copy(downloadProgress = event.fraction) }
-                    }
-                    is UpdateDownloadEvent.Completed -> {
-                        val launched = runCatching {
-                            appUpdateManager.installOrRequestPermission(event.apkFile)
-                        }.getOrDefault(false)
-                        _updateState.update {
-                            it.copy(
-                                isDownloading = false,
-                                downloadProgress = 1f,
-                                downloadedApk = event.apkFile,
-                                awaitingInstallPermission = !launched
-                            )
-                        }
-                    }
-                    is UpdateDownloadEvent.Failed -> {
-                        _updateState.update {
-                            it.copy(
-                                isDownloading = false,
-                                errorMessage = event.message
-                            )
-                        }
-                    }
-                }
-            }
-        }
-    }
-
-    fun refreshInstallPermissionState() {
-        if (_updateState.value.awaitingInstallPermission && appUpdateManager.canInstallPackages()) {
-            _updateState.update { it.copy(awaitingInstallPermission = false) }
-        }
-    }
-
-    fun dismissUpdateDialog() {
-        updateDownloadJob?.cancel()
-        updateDownloadJob = null
-        _updateState.value = UpdateUiState()
     }
 }

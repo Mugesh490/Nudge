@@ -6,7 +6,6 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
-import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.calmtodo.app.domain.model.AppLanguage
@@ -32,8 +31,7 @@ data class AppSettings(
     val eveningReviewEnabled: Boolean = true,
     val eveningReviewHour: Int = 21,
     val eveningReviewMinute: Int = 0,
-    val onboardingCompleted: Boolean = false,
-    val lastUpdateCheckMillis: Long = 0L
+    val onboardingCompleted: Boolean = false
 )
 
 @Singleton
@@ -54,7 +52,6 @@ class AppPreferencesRepository @Inject constructor(
         val EVENING_HOUR = intPreferencesKey("evening_hour")
         val EVENING_MINUTE = intPreferencesKey("evening_minute")
         val ONBOARDING_COMPLETED = booleanPreferencesKey("onboarding_completed")
-        val LAST_UPDATE_CHECK_MILLIS = longPreferencesKey("last_update_check_millis")
     }
 
     val settingsFlow: Flow<AppSettings> = context.dataStore.data.map { prefs ->
@@ -77,8 +74,7 @@ class AppPreferencesRepository @Inject constructor(
             eveningReviewEnabled = prefs[Keys.EVENING_ENABLED] ?: true,
             eveningReviewHour = prefs[Keys.EVENING_HOUR] ?: 21,
             eveningReviewMinute = prefs[Keys.EVENING_MINUTE] ?: 0,
-            onboardingCompleted = prefs[Keys.ONBOARDING_COMPLETED] ?: false,
-            lastUpdateCheckMillis = prefs[Keys.LAST_UPDATE_CHECK_MILLIS] ?: 0L
+            onboardingCompleted = prefs[Keys.ONBOARDING_COMPLETED] ?: false
         )
     }
 
@@ -120,9 +116,5 @@ class AppPreferencesRepository @Inject constructor(
 
     suspend fun setOnboardingCompleted(completed: Boolean) {
         context.dataStore.edit { it[Keys.ONBOARDING_COMPLETED] = completed }
-    }
-
-    suspend fun setLastUpdateCheckMillis(timestampMillis: Long) {
-        context.dataStore.edit { it[Keys.LAST_UPDATE_CHECK_MILLIS] = timestampMillis }
     }
 }

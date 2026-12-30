@@ -1,6 +1,8 @@
 package com.calmtodo.app.presentation.navigation
 
 import android.app.Activity
+import android.content.Intent
+import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
@@ -23,9 +25,11 @@ import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.GridView
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.Today
+import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.GridView
+import androidx.compose.material.icons.rounded.PrivacyTip
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.Today
 import androidx.compose.material3.Card
@@ -45,7 +49,6 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -62,16 +65,12 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.LifecycleEventObserver
-import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.CircularProgressIndicator
 import com.calmtodo.app.BuildConfig
 import com.calmtodo.app.R
 import com.calmtodo.app.core.datastore.AppSettings
@@ -93,10 +92,11 @@ import com.calmtodo.app.presentation.taskdetail.TaskDetailSheet
 import com.calmtodo.app.presentation.today.TaskQuickActionsDialog
 import com.calmtodo.app.presentation.today.TodayScreen
 import com.calmtodo.app.presentation.upcoming.UpcomingScreen
-import com.calmtodo.app.presentation.updater.UpdateAvailableDialog
-import com.calmtodo.app.presentation.updater.UpdateUiState
 import com.calmtodo.app.presentation.voice.rememberVoiceCaptureController
 import kotlinx.coroutines.launch
+
+/** MS Labs Apps Privacy Policy URL hosted on GitHub Pages. */
+const val PRIVACY_POLICY_URL = "https://mugesh490.github.io/mslabs-apps.github.io/Nudge/privacy.html"
 
 enum class TopTab(
     val route: String,
@@ -134,21 +134,9 @@ fun CalmTodoNavHost(
     val selectedFilter by viewModel.selectedFilter.collectAsState()
     val pomodoroState by viewModel.pomodoroState.collectAsState()
     val pomodoroSessions by viewModel.pomodoroSessions.collectAsState()
-    val updateState by viewModel.updateState.collectAsState()
 
     val context = LocalContext.current
     val activity = context as? Activity
-    val lifecycleOwner = LocalLifecycleOwner.current
-
-    DisposableEffect(lifecycleOwner) {
-        val observer = LifecycleEventObserver { _, event ->
-            if (event == Lifecycle.Event.ON_RESUME) {
-                viewModel.refreshInstallPermissionState()
-            }
-        }
-        lifecycleOwner.lifecycle.addObserver(observer)
-        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
-    }
 
     val loadedSettings = settingsLoaded
     if (loadedSettings != null && !loadedSettings.onboardingCompleted) {
@@ -420,9 +408,9 @@ fun CalmTodoNavHost(
                     contract = ActivityResultContracts.OpenDocument()
                 ) { uri -> uri?.let(viewModel::importCsvFromUri) }
 
+                val privacyPolicyFailedText = stringResource(R.string.privacy_policy_open_failed)
                 SettingsScreen(
                     settings = settings,
-                    updateState = updateState,
                     onSetThemeMode = viewModel::setThemeMode,
                     onSetLanguage = { lang ->
                         viewModel.setLanguage(lang)
@@ -437,7 +425,15 @@ fun CalmTodoNavHost(
                     onImportJson = { importJsonLauncher.launch(arrayOf("application/json", "*/*")) },
                     onExportCsv = { exportCsvLauncher.launch("nudge-backup.csv") },
                     onImportCsv = { importCsvLauncher.launch(arrayOf("text/csv", "text/comma-separated-values", "*/*")) },
-                    onCheckForUpdates = { viewModel.checkForUpdates(manual = true) }
+                    onOpenPrivacyPolicy = {
+                        runCatching {
+                            context.startActivity(
+                                Intent(Intent.ACTION_VIEW, Uri.parse(PRIVACY_POLICY_URL))
+                            )
+                        }.onFailure {
+                            scope.launch { snackbarHostState.showSnackbar(privacyPolicyFailedText) }
+                        }
+                    }
                 )
             }
         }
@@ -521,20 +517,11 @@ fun CalmTodoNavHost(
             onDismiss = { showDailyReviewSheet = false }
         )
     }
-
-    if (updateState.availableUpdate != null) {
-        UpdateAvailableDialog(
-            state = updateState,
-            onUpdateNow = viewModel::startOrInstallUpdate,
-            onDismiss = viewModel::dismissUpdateDialog
-        )
-    }
 }
 
 @Composable
 private fun SettingsScreen(
     settings: AppSettings,
-    updateState: UpdateUiState,
     onSetThemeMode: (ThemeMode) -> Unit,
     onSetLanguage: (AppLanguage) -> Unit,
     onSetVoiceLanguage: (AppLanguage) -> Unit,
@@ -546,7 +533,7 @@ private fun SettingsScreen(
     onImportJson: () -> Unit,
     onExportCsv: () -> Unit,
     onImportCsv: () -> Unit,
-    onCheckForUpdates: () -> Unit
+    onOpenPrivacyPolicy: () -> Unit
 ) {
     Column(
         modifier = Modifier
@@ -826,7 +813,7 @@ private fun SettingsScreen(
             ) {
                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text(
-                        stringResource(R.string.settings_updates),
+                        stringResource(R.string.settings_about_privacy),
                         style = MaterialTheme.typography.titleMedium
                     )
                     Text(
@@ -837,21 +824,39 @@ private fun SettingsScreen(
                         overflow = TextOverflow.Ellipsis
                     )
                 }
-                FilledTonalButton(
-                    onClick = onCheckForUpdates,
-                    enabled = !updateState.isChecking && !updateState.isDownloading,
+                Row(
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(12.dp)
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    if (updateState.isChecking) {
-                        CircularProgressIndicator(
-                            modifier = Modifier.size(16.dp),
-                            strokeWidth = 2.dp
+                    Icon(
+                        imageVector = Icons.Rounded.PrivacyTip,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(20.dp)
+                    )
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            stringResource(R.string.settings_privacy_policy),
+                            style = MaterialTheme.typography.bodyLarge
                         )
-                        Spacer(Modifier.width(8.dp))
-                        Text(stringResource(R.string.checking_for_updates))
-                    } else {
-                        Text(stringResource(R.string.check_for_updates))
+                        Text(
+                            stringResource(R.string.settings_privacy_policy_desc),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    FilledTonalButton(
+                        onClick = onOpenPrivacyPolicy,
+                        shape = RoundedCornerShape(12.dp)
+                    ) {
+                        Text(stringResource(R.string.open_privacy_policy))
+                        Spacer(Modifier.width(6.dp))
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Rounded.OpenInNew,
+                            contentDescription = null,
+                            modifier = Modifier.size(16.dp)
+                        )
                     }
                 }
             }

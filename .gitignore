@@ -12,5 +12,7 @@ app/build/
 local.properties
 *.keystore
 *.jks
+keystore.properties
+*.aab
 app/release/
 app/schemas/
