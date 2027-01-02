@@ -35,64 +35,72 @@ class QuickAddWidget : GlanceAppWidget() {
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         provideContent {
-            GlanceTheme {
-                Row(
+            GlanceTheme(colors = NudgeWidgetColors.colors) {
+                Box(
                     modifier = GlanceModifier
                         .fillMaxSize()
-                        .background(GlanceTheme.colors.surface)
+                        .background(GlanceTheme.colors.outline)
                         .cornerRadius(20.dp)
-                        .padding(horizontal = 12.dp, vertical = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically
+                        .padding(1.dp)
                 ) {
                     Row(
                         modifier = GlanceModifier
-                            .defaultWeight()
-                            .cornerRadius(12.dp)
-                            .background(GlanceTheme.colors.surfaceVariant)
-                            .padding(horizontal = 12.dp, vertical = 10.dp)
-                            .clickable(
-                                actionStartActivity(
-                                    Intent(context, MainActivity::class.java).apply {
-                                        flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
-                                        putExtra(WidgetIntentExtras.EXTRA_OPEN_QUICK_ADD, true)
-                                    }
-                                )
-                            ),
+                            .fillMaxSize()
+                            .background(GlanceTheme.colors.surface)
+                            .cornerRadius(19.dp)
+                            .padding(horizontal = 12.dp, vertical = 8.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text(
-                            text = "+  Add a task…",
-                            style = TextStyle(
-                                color = GlanceTheme.colors.onSurfaceVariant,
-                                fontSize = 14.sp,
-                                fontWeight = FontWeight.Medium
-                            )
-                        )
-                    }
-
-                    Spacer(GlanceModifier.width(8.dp))
-
-                    Box(
-                        modifier = GlanceModifier
-                            .size(40.dp)
-                            .cornerRadius(12.dp)
-                            .background(GlanceTheme.colors.primaryContainer)
-                            .clickable(
-                                actionStartActivity(
-                                    Intent(context, MainActivity::class.java).apply {
-                                        flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
-                                        putExtra(WidgetIntentExtras.EXTRA_OPEN_VOICE, true)
-                                    }
+                        Row(
+                            modifier = GlanceModifier
+                                .defaultWeight()
+                                .cornerRadius(12.dp)
+                                .background(GlanceTheme.colors.surfaceVariant)
+                                .padding(horizontal = 12.dp, vertical = 10.dp)
+                                .clickable(
+                                    actionStartActivity(
+                                        Intent(context, MainActivity::class.java).apply {
+                                            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+                                            putExtra(WidgetIntentExtras.EXTRA_OPEN_QUICK_ADD, true)
+                                        }
+                                    )
+                                ),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                text = "+  Add a task…",
+                                style = TextStyle(
+                                    color = GlanceTheme.colors.onSurfaceVariant,
+                                    fontSize = 14.sp,
+                                    fontWeight = FontWeight.Medium
                                 )
-                            ),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Image(
-                            provider = ImageProvider(R.drawable.ic_widget_mic),
-                            contentDescription = "Voice input",
-                            modifier = GlanceModifier.size(20.dp),
-                            colorFilter = ColorFilter.tint(GlanceTheme.colors.onPrimaryContainer)
-                        )
+                            )
+                        }
+
+                        Spacer(GlanceModifier.width(8.dp))
+
+                        Box(
+                            modifier = GlanceModifier
+                                .size(40.dp)
+                                .cornerRadius(12.dp)
+                                .background(GlanceTheme.colors.primary)
+                                .clickable(
+                                    actionStartActivity(
+                                        Intent(context, MainActivity::class.java).apply {
+                                            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+                                            putExtra(WidgetIntentExtras.EXTRA_OPEN_VOICE, true)
+                                        }
+                                    )
+                                ),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Image(
+                                provider = ImageProvider(R.drawable.ic_widget_mic),
+                                contentDescription = "Voice input",
+                                modifier = GlanceModifier.size(20.dp),
+                                colorFilter = ColorFilter.tint(GlanceTheme.colors.onPrimary)
+                            )
+                        }
                     }
                 }
             }

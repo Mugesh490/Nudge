@@ -13,6 +13,7 @@ import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -50,8 +51,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.lifecycleScope
 import com.calmtodo.app.R
-import com.calmtodo.app.core.theme.AccentCoral
-import com.calmtodo.app.core.theme.AccentSage
 import com.calmtodo.app.core.theme.CalmTodoTheme
 import com.calmtodo.app.data.scheduler.NotificationHelper
 import com.calmtodo.app.domain.model.ThemeMode
@@ -145,10 +144,13 @@ private fun AlarmFullScreenUI(
         label = "pulse_scale"
     )
 
+    val coral = MaterialTheme.colorScheme.error
+    val onBackground = MaterialTheme.colorScheme.onBackground
+
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color(0xFF0E1116))
+            .background(MaterialTheme.colorScheme.background)
             .safeDrawingPadding()
             .padding(horizontal = 28.dp, vertical = 28.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -157,7 +159,7 @@ private fun AlarmFullScreenUI(
         Text(
             subtitle.uppercase(),
             style = MaterialTheme.typography.labelLarge.copy(letterSpacing = 2.sp),
-            color = AccentCoral
+            color = coral
         )
 
         Column(
@@ -168,13 +170,13 @@ private fun AlarmFullScreenUI(
                 modifier = Modifier
                     .size(120.dp)
                     .scale(pulse)
-                    .background(AccentCoral.copy(alpha = 0.18f), CircleShape),
+                    .background(coral.copy(alpha = 0.18f), CircleShape),
                 contentAlignment = Alignment.Center
             ) {
                 Box(
                     modifier = Modifier
                         .size(84.dp)
-                        .background(AccentCoral, CircleShape),
+                        .background(coral, CircleShape),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
@@ -189,7 +191,7 @@ private fun AlarmFullScreenUI(
             Text(
                 text = title,
                 style = MaterialTheme.typography.displaySmall.copy(fontWeight = FontWeight.Bold),
-                color = Color.White,
+                color = onBackground,
                 textAlign = TextAlign.Center
             )
         }
@@ -202,7 +204,10 @@ private fun AlarmFullScreenUI(
                 onClick = onComplete,
                 modifier = Modifier.fillMaxWidth().height(58.dp),
                 shape = RoundedCornerShape(18.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = AccentSage)
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimary
+                )
             ) {
                 Icon(Icons.Rounded.Check, null)
                 Spacer(Modifier.width(8.dp))
@@ -211,12 +216,13 @@ private fun AlarmFullScreenUI(
             OutlinedButton(
                 onClick = onSnooze,
                 modifier = Modifier.fillMaxWidth().height(54.dp),
-                shape = RoundedCornerShape(18.dp)
+                shape = RoundedCornerShape(18.dp),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Rounded.Snooze, null, tint = Color.White)
+                    Icon(Icons.Rounded.Snooze, null, tint = onBackground)
                     Spacer(Modifier.width(8.dp))
-                    Text(stringResource(R.string.alarm_snooze), style = MaterialTheme.typography.titleMedium, color = Color.White)
+                    Text(stringResource(R.string.alarm_snooze), style = MaterialTheme.typography.titleMedium, color = onBackground)
                 }
             }
         }

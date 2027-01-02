@@ -16,7 +16,7 @@
         android:paddingHorizontal="12dp"
         android:paddingVertical="10dp"
         android:text="+  Add a task…"
-        android:textColor="#666C78"
+        android:textColor="#6E6E73"
         android:textSize="14sp" />
 
     <FrameLayout

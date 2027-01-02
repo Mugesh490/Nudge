@@ -9,7 +9,9 @@
     <string name="nav_today">இன்று</string>
     <string name="nav_upcoming">அடுத்தவை</string>
     <string name="nav_matrix">முன்னுரிமை</string>
+    <string name="nav_focus">கவனம்</string>
     <string name="nav_settings">அமைப்புகள்</string>
+    <string name="action_back">பின்செல்</string>
 
     <!-- Onboarding & Permissions -->
     <string name="welcome_title">Nudge-க்கு வரவேற்கிறோம்</string>
@@ -86,6 +88,9 @@
     <string name="settings_morning_briefing">காலை சுருக்கம்</string>
     <string name="settings_evening_rollover">மாலை மதிப்பாய்வு</string>
     <string name="open_daily_review">தினசரி மதிப்பாய்வைத் திற</string>
+    <string name="set_time_title">நேரத்தை அமை</string>
+    <string name="action_save">சேமி</string>
+    <string name="action_cancel">ரத்து செய்</string>
     <string name="settings_backup">காப்புப்பிரதி &amp; ஏற்றுமதி</string>
     <string name="settings_backup_desc">பணிகளை ஆஃப்லைனில் JSON அல்லது CSV ஆக ஏற்றுமதி / இறக்குமதி செய்யவும்.</string>
     <string name="export_json">JSON ஏற்றுமதி</string>
@@ -114,27 +119,30 @@
     <string name="pomodoro_mode_focus">கவனம்</string>
     <string name="pomodoro_mode_short">குறு ஓய்வு</string>
     <string name="pomodoro_mode_long">நீண்ட ஓய்வு</string>
+    <string name="focus_link_task">பணி இணை</string>
+    <string name="focus_unlink_task">பணி நீக்கு</string>
+    <string name="focus_choose_task">பணியுடன் இணை</string>
+    <string name="focus_no_active_tasks">இணைக்க செயலில் உள்ள பணிகள் இல்லை.</string>
+    <string name="focus_standalone">பணியின்றி (தனியாக)</string>
+    <string name="focus_desk_mode">மேசை முறை</string>
+    <string name="focus_exit_desk_mode">மேசை முறையிலிருந்து வெளியேறு</string>
+    <string name="focus_start">தொடங்கு</string>
+    <string name="focus_pause">இடைநிறுத்து</string>
+    <string name="focus_reset">மீட்டமை</string>
+    <string name="focus_complete">முடி</string>
 
     <!-- Theme Modes -->
     <string name="theme_system">கணினி</string>
     <string name="theme_light">ஒளி</string>
     <string name="theme_dark">இருள்</string>
 
-    <!-- App Updates -->
-    <string name="settings_updates">பயன்பாட்டு புதுப்பிப்புகள்</string>
+    <!-- About & Privacy -->
+    <string name="settings_about_privacy">பற்றி &amp; தனியுரிமை</string>
     <string name="settings_current_version">தற்போதைய பதிப்பு: v%1$s</string>
-    <string name="check_for_updates">புதுப்பிப்புகளைச் சரிபார்</string>
-    <string name="checking_for_updates">சரிபார்க்கிறது…</string>
-    <string name="update_available_title">புதிய பதிப்பு உள்ளது</string>
-    <string name="update_no_notes">பிழை திருத்தங்கள் மற்றும் மேம்பாடுகள்.</string>
-    <string name="update_downloading">புதுப்பிப்பு பதிவிறக்கம் ஆகிறது…</string>
-    <string name="update_now">இப்போது புதுப்பி</string>
-    <string name="update_install_now">நிறுவு</string>
-    <string name="update_retry">மீண்டும் முயற்சி</string>
-    <string name="update_later">பின்னர்</string>
-    <string name="update_install_permission_hint">Nudge-க்கு \"அறியப்படாத செயலிகளை நிறுவு\" அனுமதியை வழங்கி, பின்னர் நிறுவு என்பதைத் தட்டவும்.</string>
-    <string name="update_up_to_date">நீங்கள் சமீபத்திய பதிப்பில் உள்ளீர்கள் (v%1$s)</string>
-    <string name="update_check_failed">இப்போது புதுப்பிப்புகளைச் சரிபார்க்க முடியவில்லை.</string>
+    <string name="settings_privacy_policy">தனியுரிமைக் கொள்கை</string>
+    <string name="settings_privacy_policy_desc">MS Labs Apps ஆஃப்லைன் செயலி — உலாவியில் தனியுரிமைக் கொள்கையைப் பார்க்கவும்.</string>
+    <string name="open_privacy_policy">பார்க்க</string>
+    <string name="privacy_policy_open_failed">தனியுரிமைக் கொள்கை இணைப்பைத் திறக்க உலாவி கிடைக்கவில்லை.</string>
 
     <!-- Common labels / Badges -->
     <string name="label_today">இன்று</string>

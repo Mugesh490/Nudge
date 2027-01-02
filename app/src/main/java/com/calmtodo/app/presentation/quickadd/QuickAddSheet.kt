@@ -7,6 +7,7 @@ import android.net.Uri
 import android.os.Build
 import android.provider.Settings
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -16,6 +17,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -63,7 +65,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.calmtodo.app.R
-import com.calmtodo.app.core.theme.AccentAmber
+import com.calmtodo.app.core.designsystem.calmFilterChipBorder
+import com.calmtodo.app.core.designsystem.calmFilterChipColors
 import com.calmtodo.app.core.util.DateTimeUtils
 import com.calmtodo.app.domain.model.AlertMode
 import com.calmtodo.app.domain.model.EisenhowerQuadrant
@@ -189,6 +192,7 @@ fun QuickAddSheet(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                .navigationBarsPadding()
                 .imePadding()
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp)
@@ -305,12 +309,16 @@ fun QuickAddSheet(
                 FilterChip(
                     selected = effectiveDate == today,
                     onClick = { overrideDate = today },
-                    label = { Text(stringResource(R.string.chip_today)) }
+                    label = { Text(stringResource(R.string.chip_today)) },
+                    colors = calmFilterChipColors(),
+                    border = calmFilterChipBorder(effectiveDate == today)
                 )
                 FilterChip(
                     selected = effectiveDate == tomorrow,
                     onClick = { overrideDate = tomorrow },
-                    label = { Text(stringResource(R.string.chip_tomorrow)) }
+                    label = { Text(stringResource(R.string.chip_tomorrow)) },
+                    colors = calmFilterChipColors(),
+                    border = calmFilterChipBorder(effectiveDate == tomorrow)
                 )
                 FilterChip(
                     selected = overrideDate != null && overrideDate != today && overrideDate != tomorrow,
@@ -324,7 +332,9 @@ fun QuickAddSheet(
                             }
                         )
                     },
-                    leadingIcon = { Icon(Icons.Rounded.DateRange, null, Modifier.size(15.dp)) }
+                    leadingIcon = { Icon(Icons.Rounded.DateRange, null, Modifier.size(15.dp)) },
+                    colors = calmFilterChipColors(),
+                    border = calmFilterChipBorder(overrideDate != null && overrideDate != today && overrideDate != tomorrow)
                 )
                 FilterChip(
                     selected = effectiveTime != null,
@@ -335,7 +345,9 @@ fun QuickAddSheet(
                                 ?: stringResource(R.string.chip_pick_time)
                         )
                     },
-                    leadingIcon = { Icon(Icons.Rounded.Schedule, null, Modifier.size(15.dp)) }
+                    leadingIcon = { Icon(Icons.Rounded.Schedule, null, Modifier.size(15.dp)) },
+                    colors = calmFilterChipColors(),
+                    border = calmFilterChipBorder(effectiveTime != null)
                 )
                 FilterChip(
                     selected = effectiveAlert == AlertMode.NOTIFICATION,
@@ -347,7 +359,9 @@ fun QuickAddSheet(
                         }
                     },
                     label = { Text(stringResource(R.string.chip_notify)) },
-                    leadingIcon = { Icon(Icons.Rounded.NotificationsActive, null, Modifier.size(15.dp)) }
+                    leadingIcon = { Icon(Icons.Rounded.NotificationsActive, null, Modifier.size(15.dp)) },
+                    colors = calmFilterChipColors(),
+                    border = calmFilterChipBorder(effectiveAlert == AlertMode.NOTIFICATION)
                 )
                 FilterChip(
                     selected = effectiveAlert == AlertMode.ALARM,
@@ -359,14 +373,17 @@ fun QuickAddSheet(
                         }
                     },
                     label = { Text(stringResource(R.string.chip_alarm)) },
-                    leadingIcon = { Icon(Icons.Rounded.Alarm, null, Modifier.size(15.dp)) }
+                    leadingIcon = { Icon(Icons.Rounded.Alarm, null, Modifier.size(15.dp)) },
+                    colors = calmFilterChipColors(),
+                    border = calmFilterChipBorder(effectiveAlert == AlertMode.ALARM)
                 )
             }
 
             AnimatedVisibility(visible = needsPermWarning) {
                 Surface(
                     shape = RoundedCornerShape(12.dp),
-                    color = AccentAmber.copy(alpha = 0.14f),
+                    color = MaterialTheme.colorScheme.errorContainer,
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.4f)),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Row(
@@ -377,7 +394,7 @@ fun QuickAddSheet(
                         Icon(
                             imageVector = Icons.Rounded.WarningAmber,
                             contentDescription = null,
-                            tint = AccentAmber,
+                            tint = MaterialTheme.colorScheme.error,
                             modifier = Modifier.size(18.dp)
                         )
                         Text(
@@ -433,7 +450,9 @@ fun QuickAddSheet(
                             FilterChip(
                                 selected = effectivePriority == p,
                                 onClick = { overridePriority = p },
-                                label = { Text(p.label) }
+                                label = { Text(p.label) },
+                                colors = calmFilterChipColors(),
+                                border = calmFilterChipBorder(effectivePriority == p)
                             )
                         }
                     }
@@ -443,7 +462,9 @@ fun QuickAddSheet(
                         FilterChip(
                             selected = effectiveRepeat == null,
                             onClick = { overrideRepeat = null },
-                            label = { Text("None") }
+                            label = { Text("None") },
+                            colors = calmFilterChipColors(),
+                            border = calmFilterChipBorder(effectiveRepeat == null)
                         )
                         listOf(
                             RepeatRule(type = RepeatType.DAILY) to "Daily",
@@ -456,7 +477,9 @@ fun QuickAddSheet(
                             FilterChip(
                                 selected = effectiveRepeat?.type == rule.type,
                                 onClick = { overrideRepeat = rule },
-                                label = { Text(label) }
+                                label = { Text(label) },
+                                colors = calmFilterChipColors(),
+                                border = calmFilterChipBorder(effectiveRepeat?.type == rule.type)
                             )
                         }
                     }
@@ -473,7 +496,9 @@ fun QuickAddSheet(
                                     preReminderMode = AlertMode.NOTIFICATION
                                 }
                             },
-                            label = { Text("Notify 15m before") }
+                            label = { Text("Notify 15m before") },
+                            colors = calmFilterChipColors(),
+                            border = calmFilterChipBorder(preReminderEnabled && preReminderMode == AlertMode.NOTIFICATION)
                         )
                         FilterChip(
                             selected = preReminderEnabled && preReminderMode == AlertMode.ALARM,
@@ -485,12 +510,16 @@ fun QuickAddSheet(
                                     preReminderMode = AlertMode.ALARM
                                 }
                             },
-                            label = { Text("Alarm 15m before") }
+                            label = { Text("Alarm 15m before") },
+                            colors = calmFilterChipColors(),
+                            border = calmFilterChipBorder(preReminderEnabled && preReminderMode == AlertMode.ALARM)
                         )
                         FilterChip(
                             selected = escalateToAlarm,
                             onClick = { escalateToAlarm = !escalateToAlarm },
-                            label = { Text("Escalate ignored to Alarm") }
+                            label = { Text("Escalate ignored to Alarm") },
+                            colors = calmFilterChipColors(),
+                            border = calmFilterChipBorder(escalateToAlarm)
                         )
                     }
 

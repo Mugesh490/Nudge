@@ -9,7 +9,9 @@
     <string name="nav_today">Today</string>
     <string name="nav_upcoming">Upcoming</string>
     <string name="nav_matrix">Matrix</string>
+    <string name="nav_focus">Focus</string>
     <string name="nav_settings">Settings</string>
+    <string name="action_back">Back</string>
 
     <!-- Onboarding & Permissions -->
     <string name="welcome_title">Welcome to Nudge</string>
@@ -86,6 +88,9 @@
     <string name="settings_morning_briefing">Morning Briefing</string>
     <string name="settings_evening_rollover">Evening Rollover</string>
     <string name="open_daily_review">Open Daily Review now</string>
+    <string name="set_time_title">Set time</string>
+    <string name="action_save">Save</string>
+    <string name="action_cancel">Cancel</string>
     <string name="settings_backup">Backup &amp; Export</string>
     <string name="settings_backup_desc">Export or restore your tasks offline as JSON (full fidelity) or CSV.</string>
     <string name="export_json">Export JSON</string>
@@ -114,27 +119,30 @@
     <string name="pomodoro_mode_focus">Focus</string>
     <string name="pomodoro_mode_short">Short Break</string>
     <string name="pomodoro_mode_long">Long Break</string>
+    <string name="focus_link_task">Link task</string>
+    <string name="focus_unlink_task">Unlink task</string>
+    <string name="focus_choose_task">Link to a task</string>
+    <string name="focus_no_active_tasks">No active tasks to link.</string>
+    <string name="focus_standalone">No task (Standalone)</string>
+    <string name="focus_desk_mode">Desk mode</string>
+    <string name="focus_exit_desk_mode">Exit desk mode</string>
+    <string name="focus_start">Start</string>
+    <string name="focus_pause">Pause</string>
+    <string name="focus_reset">Reset</string>
+    <string name="focus_complete">Complete</string>
 
     <!-- Theme Modes -->
     <string name="theme_system">System</string>
     <string name="theme_light">Light</string>
     <string name="theme_dark">Dark</string>
 
-    <!-- App Updates -->
-    <string name="settings_updates">App Updates</string>
+    <!-- About & Privacy -->
+    <string name="settings_about_privacy">About &amp; Privacy</string>
     <string name="settings_current_version">Current version: v%1$s</string>
-    <string name="check_for_updates">Check for Updates</string>
-    <string name="checking_for_updates">Checking…</string>
-    <string name="update_available_title">Update Available</string>
-    <string name="update_no_notes">Bug fixes and improvements.</string>
-    <string name="update_downloading">Downloading update…</string>
-    <string name="update_now">Update Now</string>
-    <string name="update_install_now">Install</string>
-    <string name="update_retry">Retry</string>
-    <string name="update_later">Later</string>
-    <string name="update_install_permission_hint">Allow \"Install unknown apps\" for Nudge, then tap Install.</string>
-    <string name="update_up_to_date">You\'re on the latest version (v%1$s)</string>
-    <string name="update_check_failed">Couldn\'t check for updates right now.</string>
+    <string name="settings_privacy_policy">Privacy Policy</string>
+    <string name="settings_privacy_policy_desc">Offline-first by MS Labs Apps — view our privacy policy in your browser.</string>
+    <string name="open_privacy_policy">View</string>
+    <string name="privacy_policy_open_failed">No browser found to open the privacy policy link.</string>
 
     <!-- Common labels / Badges -->
     <string name="label_today">Today</string>

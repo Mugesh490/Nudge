@@ -65,173 +65,181 @@ class TodayTasksWidget : GlanceAppWidget() {
         }
 
         provideContent {
-            GlanceTheme {
-                Column(
+            GlanceTheme(colors = NudgeWidgetColors.colors) {
+                Box(
                     modifier = GlanceModifier
                         .fillMaxSize()
-                        .background(GlanceTheme.colors.surface)
+                        .background(GlanceTheme.colors.outline)
                         .cornerRadius(20.dp)
-                        .padding(14.dp)
+                        .padding(1.dp)
                 ) {
-                    Row(
-                        modifier = GlanceModifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically
+                    Column(
+                        modifier = GlanceModifier
+                            .fillMaxSize()
+                            .background(GlanceTheme.colors.surface)
+                            .cornerRadius(19.dp)
+                            .padding(14.dp)
                     ) {
-                        Column(modifier = GlanceModifier.defaultWeight()) {
-                            Text(
-                                text = "Today",
-                                style = TextStyle(
-                                    color = GlanceTheme.colors.onSurface,
-                                    fontSize = 18.sp,
-                                    fontWeight = FontWeight.Bold
-                                )
-                            )
-                            Text(
-                                text = if (overdueCount > 0) {
-                                    "${todayTasks.size} open · $overdueCount overdue"
-                                } else {
-                                    "${todayTasks.size} open"
-                                },
-                                style = TextStyle(
-                                    color = if (overdueCount > 0) GlanceTheme.colors.error
-                                    else GlanceTheme.colors.onSurfaceVariant,
-                                    fontSize = 12.sp
-                                )
-                            )
-                        }
-
-                        Box(
-                            modifier = GlanceModifier
-                                .size(32.dp)
-                                .cornerRadius(10.dp)
-                                .background(GlanceTheme.colors.primaryContainer)
-                                .clickable(
-                                    actionStartActivity(
-                                        Intent(context, MainActivity::class.java).apply {
-                                            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
-                                            putExtra(WidgetIntentExtras.EXTRA_OPEN_QUICK_ADD, true)
-                                        }
-                                    )
-                                ),
-                            contentAlignment = Alignment.Center
+                        Row(
+                            modifier = GlanceModifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text(
-                                text = "+",
-                                style = TextStyle(
-                                    color = GlanceTheme.colors.onPrimaryContainer,
-                                    fontSize = 18.sp,
-                                    fontWeight = FontWeight.Bold
-                                )
-                            )
-                        }
-                    }
-
-                    Spacer(GlanceModifier.height(10.dp))
-
-                    if (todayTasks.isEmpty()) {
-                        Box(
-                            modifier = GlanceModifier
-                                .fillMaxSize()
-                                .clickable(
-                                    actionStartActivity(
-                                        Intent(context, MainActivity::class.java).apply {
-                                            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
-                                        }
+                            Column(modifier = GlanceModifier.defaultWeight()) {
+                                Text(
+                                    text = "Today",
+                                    style = TextStyle(
+                                        color = GlanceTheme.colors.onSurface,
+                                        fontSize = 18.sp,
+                                        fontWeight = FontWeight.Bold
                                     )
-                                ),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Text(
-                                text = "All clear for today",
-                                style = TextStyle(
-                                    color = GlanceTheme.colors.onSurfaceVariant,
-                                    fontSize = 13.sp
                                 )
-                            )
-                        }
-                    } else {
-                        todayTasks.take(5).forEach { task ->
-                            val isOverdue = DateTimeUtils.isOverdue(task.dueAtMillis, task.hasExplicitTime, now)
-                            Row(
+                                Text(
+                                    text = if (overdueCount > 0) {
+                                        "${todayTasks.size} open · $overdueCount overdue"
+                                    } else {
+                                        "${todayTasks.size} open"
+                                    },
+                                    style = TextStyle(
+                                        color = if (overdueCount > 0) GlanceTheme.colors.error
+                                        else GlanceTheme.colors.onSurfaceVariant,
+                                        fontSize = 12.sp
+                                    )
+                                )
+                            }
+
+                            Box(
                                 modifier = GlanceModifier
-                                    .fillMaxWidth()
-                                    .padding(vertical = 4.dp),
-                                verticalAlignment = Alignment.CenterVertically
+                                    .size(32.dp)
+                                    .cornerRadius(10.dp)
+                                    .background(GlanceTheme.colors.primary)
+                                    .clickable(
+                                        actionStartActivity(
+                                            Intent(context, MainActivity::class.java).apply {
+                                                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+                                                putExtra(WidgetIntentExtras.EXTRA_OPEN_QUICK_ADD, true)
+                                            }
+                                        )
+                                    ),
+                                contentAlignment = Alignment.Center
                             ) {
-                                Box(
-                                    modifier = GlanceModifier
-                                        .size(22.dp)
-                                        .cornerRadius(7.dp)
-                                        .background(GlanceTheme.colors.surfaceVariant)
-                                        .clickable(
-                                            actionRunCallback<CompleteTaskWidgetAction>(
-                                                actionParametersOf(TASK_ID_PARAM to task.id)
-                                            )
-                                        ),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    Text(
-                                        text = "○",
-                                        style = TextStyle(
-                                            color = if (isOverdue) GlanceTheme.colors.error
-                                            else GlanceTheme.colors.primary,
-                                            fontSize = 12.sp
-                                        )
+                                Text(
+                                    text = "+",
+                                    style = TextStyle(
+                                        color = GlanceTheme.colors.onPrimary,
+                                        fontSize = 18.sp,
+                                        fontWeight = FontWeight.Bold
                                     )
-                                }
-
-                                Spacer(GlanceModifier.width(8.dp))
-
-                                Column(
-                                    modifier = GlanceModifier
-                                        .defaultWeight()
-                                        .clickable(
-                                            actionStartActivity(
-                                                Intent(context, MainActivity::class.java).apply {
-                                                    flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
-                                                    putExtra(AlarmConstants.EXTRA_TASK_ID, task.id)
-                                                }
-                                            )
-                                        )
-                                ) {
-                                    Text(
-                                        text = task.title,
-                                        maxLines = 1,
-                                        style = TextStyle(
-                                            color = GlanceTheme.colors.onSurface,
-                                            fontSize = 13.sp,
-                                            fontWeight = FontWeight.Medium
-                                        )
-                                    )
-                                    val dueLabel = DateTimeUtils.formatDueLabel(
-                                        task.dueAtMillis,
-                                        task.hasExplicitTime,
-                                        now
-                                    )
-                                    if (dueLabel.isNotEmpty()) {
-                                        Text(
-                                            text = dueLabel,
-                                            maxLines = 1,
-                                            style = TextStyle(
-                                                color = if (isOverdue) GlanceTheme.colors.error
-                                                else GlanceTheme.colors.onSurfaceVariant,
-                                                fontSize = 11.sp
-                                            )
-                                        )
-                                    }
-                                }
+                                )
                             }
                         }
 
-                        if (todayTasks.size > 5) {
-                            Spacer(GlanceModifier.height(4.dp))
-                            Text(
-                                text = "+${todayTasks.size - 5} more in Nudge",
-                                style = TextStyle(
-                                    color = GlanceTheme.colors.onSurfaceVariant,
-                                    fontSize = 11.sp
+                        Spacer(GlanceModifier.height(10.dp))
+
+                        if (todayTasks.isEmpty()) {
+                            Box(
+                                modifier = GlanceModifier
+                                    .fillMaxSize()
+                                    .clickable(
+                                        actionStartActivity(
+                                            Intent(context, MainActivity::class.java).apply {
+                                                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+                                            }
+                                        )
+                                    ),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text(
+                                    text = "All clear for today",
+                                    style = TextStyle(
+                                        color = GlanceTheme.colors.onSurfaceVariant,
+                                        fontSize = 13.sp
+                                    )
                                 )
-                            )
+                            }
+                        } else {
+                            todayTasks.take(5).forEach { task ->
+                                val isOverdue = DateTimeUtils.isOverdue(task.dueAtMillis, task.hasExplicitTime, now)
+                                Row(
+                                    modifier = GlanceModifier
+                                        .fillMaxWidth()
+                                        .padding(vertical = 4.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Box(
+                                        modifier = GlanceModifier
+                                            .size(22.dp)
+                                            .cornerRadius(7.dp)
+                                            .background(GlanceTheme.colors.surfaceVariant)
+                                            .clickable(
+                                                actionRunCallback<CompleteTaskWidgetAction>(
+                                                    actionParametersOf(TASK_ID_PARAM to task.id)
+                                                )
+                                            ),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Text(
+                                            text = "○",
+                                            style = TextStyle(
+                                                color = if (isOverdue) GlanceTheme.colors.error
+                                                else GlanceTheme.colors.onSurfaceVariant,
+                                                fontSize = 12.sp
+                                            )
+                                        )
+                                    }
+
+                                    Spacer(GlanceModifier.width(8.dp))
+
+                                    Column(
+                                        modifier = GlanceModifier
+                                            .defaultWeight()
+                                            .clickable(
+                                                actionStartActivity(
+                                                    Intent(context, MainActivity::class.java).apply {
+                                                        flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+                                                        putExtra(AlarmConstants.EXTRA_TASK_ID, task.id)
+                                                    }
+                                                )
+                                            )
+                                    ) {
+                                        Text(
+                                            text = task.title,
+                                            maxLines = 1,
+                                            style = TextStyle(
+                                                color = GlanceTheme.colors.onSurface,
+                                                fontSize = 13.sp,
+                                                fontWeight = FontWeight.Medium
+                                            )
+                                        )
+                                        val dueLabel = DateTimeUtils.formatDueLabel(
+                                            task.dueAtMillis,
+                                            task.hasExplicitTime,
+                                            now
+                                        )
+                                        if (dueLabel.isNotEmpty()) {
+                                            Text(
+                                                text = dueLabel,
+                                                maxLines = 1,
+                                                style = TextStyle(
+                                                    color = if (isOverdue) GlanceTheme.colors.error
+                                                    else GlanceTheme.colors.onSurfaceVariant,
+                                                    fontSize = 11.sp
+                                                )
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+
+                            if (todayTasks.size > 5) {
+                                Spacer(GlanceModifier.height(4.dp))
+                                Text(
+                                    text = "+${todayTasks.size - 5} more in Nudge",
+                                    style = TextStyle(
+                                        color = GlanceTheme.colors.onSurfaceVariant,
+                                        fontSize = 11.sp
+                                    )
+                                )
+                            }
                         }
                     }
                 }

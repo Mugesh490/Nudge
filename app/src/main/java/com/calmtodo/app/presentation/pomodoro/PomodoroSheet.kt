@@ -2,6 +2,7 @@ package com.calmtodo.app.presentation.pomodoro
 
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -11,8 +12,10 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -47,7 +50,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.calmtodo.app.R
-import com.calmtodo.app.core.theme.AccentSage
+import com.calmtodo.app.core.designsystem.calmFilterChipBorder
+import com.calmtodo.app.core.designsystem.calmFilterChipColors
 import com.calmtodo.app.core.util.DateTimeUtils
 import com.calmtodo.app.domain.model.PomodoroMode
 import com.calmtodo.app.domain.pomodoro.PomodoroTimerState
@@ -72,20 +76,26 @@ fun PomodoroSheet(
         label = "pomodoro_ring"
     )
     val ringColor = when (state.mode) {
+        PomodoroMode.FOCUS -> MaterialTheme.colorScheme.error
+        PomodoroMode.SHORT_BREAK, PomodoroMode.LONG_BREAK -> MaterialTheme.colorScheme.onSurfaceVariant
+    }
+    val playButtonContainer = when (state.mode) {
         PomodoroMode.FOCUS -> MaterialTheme.colorScheme.primary
-        PomodoroMode.SHORT_BREAK, PomodoroMode.LONG_BREAK -> AccentSage
+        PomodoroMode.SHORT_BREAK, PomodoroMode.LONG_BREAK -> MaterialTheme.colorScheme.primary
     }
     val trackColor = MaterialTheme.colorScheme.surfaceVariant
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
+        modifier = Modifier.statusBarsPadding(),
         containerColor = MaterialTheme.colorScheme.surface,
         shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                .navigationBarsPadding()
                 .padding(horizontal = 24.dp)
                 .padding(bottom = 32.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -132,7 +142,9 @@ fun PomodoroSheet(
                     FilterChip(
                         selected = state.mode == mode,
                         onClick = { onSelectMode(mode) },
-                        label = { Text(label) }
+                        label = { Text(label) },
+                        colors = calmFilterChipColors(),
+                        border = calmFilterChipBorder(state.mode == mode)
                     )
                 }
             }
@@ -194,7 +206,7 @@ fun PomodoroSheet(
                     modifier = Modifier.size(68.dp),
                     shape = CircleShape,
                     colors = IconButtonDefaults.filledIconButtonColors(
-                        containerColor = ringColor,
+                        containerColor = playButtonContainer,
                         contentColor = MaterialTheme.colorScheme.onPrimary
                     )
                 ) {
@@ -248,62 +260,46 @@ fun ActivePomodoroBanner(
 ) {
     Surface(
         modifier = modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 6.dp)
+            .height(40.dp)
             .clickable(onClick = onOpen),
-        shape = RoundedCornerShape(14.dp),
-        color = MaterialTheme.colorScheme.primaryContainer,
-        tonalElevation = 2.dp
+        shape = CircleShape,
+        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.96f),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+        shadowElevation = 4.dp,
+        tonalElevation = 0.dp
     ) {
-        Column {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 14.dp, vertical = 8.dp),
-                verticalAlignment = Alignment.CenterVertically
+        Row(
+            modifier = Modifier.padding(start = 12.dp, end = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            Icon(
+                imageVector = Icons.Rounded.Timer,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.error,
+                modifier = Modifier.size(17.dp)
+            )
+            Text(
+                text = DateTimeUtils.formatCountdown(state.remainingSeconds),
+                style = MaterialTheme.typography.labelLarge.copy(
+                    fontWeight = FontWeight.SemiBold,
+                    fontFeatureSettings = "tnum"
+                ),
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 1,
+                softWrap = false
+            )
+            IconButton(
+                onClick = onTogglePause,
+                modifier = Modifier.size(32.dp)
             ) {
                 Icon(
-                    imageVector = Icons.Rounded.Timer,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                    modifier = Modifier.size(20.dp)
+                    imageVector = if (state.isRunning) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
+                    contentDescription = if (state.isRunning) "Pause" else "Resume",
+                    tint = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.size(18.dp)
                 )
-                Spacer(Modifier.width(10.dp))
-                val modeLabel = when (state.mode) {
-                    PomodoroMode.FOCUS -> stringResource(R.string.pomodoro_mode_focus)
-                    PomodoroMode.SHORT_BREAK -> stringResource(R.string.pomodoro_mode_short)
-                    PomodoroMode.LONG_BREAK -> stringResource(R.string.pomodoro_mode_long)
-                }
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = state.taskTitle?.takeIf { it.isNotBlank() } ?: modeLabel,
-                        style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.onPrimaryContainer,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                    Text(
-                        text = "$modeLabel · ${DateTimeUtils.formatCountdown(state.remainingSeconds)}",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f)
-                    )
-                }
-                IconButton(onClick = onTogglePause) {
-                    Icon(
-                        imageVector = if (state.isRunning) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
-                        contentDescription = if (state.isRunning) "Pause" else "Resume",
-                        tint = MaterialTheme.colorScheme.onPrimaryContainer
-                    )
-                }
             }
-            LinearProgressIndicator(
-                progress = { state.progress },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(3.dp),
-                color = MaterialTheme.colorScheme.primary,
-                trackColor = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.15f)
-            )
         }
     }
 }

@@ -12,8 +12,10 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -53,8 +55,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.calmtodo.app.core.designsystem.SpringCheckbox
-import com.calmtodo.app.core.theme.AccentCoral
-import com.calmtodo.app.core.theme.AccentSage
+import com.calmtodo.app.core.designsystem.calmFilterChipBorder
+import com.calmtodo.app.core.designsystem.calmFilterChipColors
 import com.calmtodo.app.core.util.DateTimeUtils
 import com.calmtodo.app.domain.model.AlertMode
 import com.calmtodo.app.domain.model.EisenhowerQuadrant
@@ -108,12 +110,14 @@ fun TaskDetailSheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
+        modifier = Modifier.statusBarsPadding(),
         containerColor = MaterialTheme.colorScheme.surface,
         shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                .navigationBarsPadding()
                 .imePadding()
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp)
@@ -131,7 +135,7 @@ fun TaskDetailSheet(
                         Icon(Icons.Rounded.Timer, contentDescription = "Focus timer")
                     }
                     IconButton(onClick = { onDelete(task.id) }) {
-                        Icon(Icons.Rounded.DeleteOutline, contentDescription = "Delete", tint = AccentCoral)
+                        Icon(Icons.Rounded.DeleteOutline, contentDescription = "Delete", tint = MaterialTheme.colorScheme.error)
                     }
                     IconButton(onClick = onDismiss) {
                         Icon(Icons.Rounded.Close, contentDescription = "Close")
@@ -233,7 +237,9 @@ fun TaskDetailSheet(
                         label = { Text(mode.label) },
                         leadingIcon = if (mode == AlertMode.ALARM) {
                             { Icon(Icons.Rounded.Alarm, null, Modifier.size(15.dp)) }
-                        } else null
+                        } else null,
+                        colors = calmFilterChipColors(),
+                        border = calmFilterChipBorder(alertMode == mode)
                     )
                 }
             }
@@ -261,7 +267,9 @@ fun TaskDetailSheet(
                             FilterChip(
                                 selected = preMinutes == mins,
                                 onClick = { preMinutes = mins },
-                                label = { Text("${mins}m before") }
+                                label = { Text("${mins}m before") },
+                                colors = calmFilterChipColors(),
+                                border = calmFilterChipBorder(preMinutes == mins)
                             )
                         }
                     }
@@ -270,7 +278,9 @@ fun TaskDetailSheet(
                             FilterChip(
                                 selected = preMode == mode,
                                 onClick = { preMode = mode },
-                                label = { Text("Pre: ${mode.label}") }
+                                label = { Text("Pre: ${mode.label}") },
+                                colors = calmFilterChipColors(),
+                                border = calmFilterChipBorder(preMode == mode)
                             )
                         }
                     }
@@ -303,7 +313,9 @@ fun TaskDetailSheet(
                                 FilterChip(
                                     selected = escalateMinutes == mins,
                                     onClick = { escalateMinutes = mins },
-                                    label = { Text("After ${mins}m") }
+                                    label = { Text("After ${mins}m") },
+                                    colors = calmFilterChipColors(),
+                                    border = calmFilterChipBorder(escalateMinutes == mins)
                                 )
                             }
                         }
@@ -317,7 +329,9 @@ fun TaskDetailSheet(
                     FilterChip(
                         selected = snoozeMinutes == mins,
                         onClick = { snoozeMinutes = mins },
-                        label = { Text("${mins}m") }
+                        label = { Text("${mins}m") },
+                        colors = calmFilterChipColors(),
+                        border = calmFilterChipBorder(snoozeMinutes == mins)
                     )
                 }
             }
@@ -331,7 +345,9 @@ fun TaskDetailSheet(
                     FilterChip(
                         selected = priority == p,
                         onClick = { priority = p },
-                        label = { Text(p.label) }
+                        label = { Text(p.label) },
+                        colors = calmFilterChipColors(),
+                        border = calmFilterChipBorder(priority == p)
                     )
                 }
             }
@@ -342,7 +358,9 @@ fun TaskDetailSheet(
                     FilterChip(
                         selected = quadrant == q,
                         onClick = { quadrant = q },
-                        label = { Text(q.title) }
+                        label = { Text(q.title) },
+                        colors = calmFilterChipColors(),
+                        border = calmFilterChipBorder(quadrant == q)
                     )
                 }
             }
@@ -353,13 +371,17 @@ fun TaskDetailSheet(
                 FilterChip(
                     selected = repeatType == null,
                     onClick = { repeatType = null },
-                    label = { Text("None") }
+                    label = { Text("None") },
+                    colors = calmFilterChipColors(),
+                    border = calmFilterChipBorder(repeatType == null)
                 )
                 RepeatType.entries.forEach { type ->
                     FilterChip(
                         selected = repeatType == type,
                         onClick = { repeatType = type },
-                        label = { Text(type.label) }
+                        label = { Text(type.label) },
+                        colors = calmFilterChipColors(),
+                        border = calmFilterChipBorder(repeatType == type)
                     )
                 }
             }
@@ -369,7 +391,9 @@ fun TaskDetailSheet(
                         FilterChip(
                             selected = repeatInterval == n,
                             onClick = { repeatInterval = n },
-                            label = { Text("Every $n day${if (n == 1) "" else "s"}") }
+                            label = { Text("Every $n day${if (n == 1) "" else "s"}") },
+                            colors = calmFilterChipColors(),
+                            border = calmFilterChipBorder(repeatInterval == n)
                         )
                     }
                 }
@@ -387,7 +411,7 @@ fun TaskDetailSheet(
                 ) {
                     SpringCheckbox(
                         checked = sub.isDone,
-                        accentColor = AccentSage,
+                        accentColor = MaterialTheme.colorScheme.onSurfaceVariant,
                         onCheckedChange = { subtasks[idx] = sub.copy(isDone = !sub.isDone) }
                     )
                     Text(

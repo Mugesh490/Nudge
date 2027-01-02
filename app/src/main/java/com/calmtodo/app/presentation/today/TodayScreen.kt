@@ -20,6 +20,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.rounded.CheckCircleOutline
 import androidx.compose.material.icons.rounded.Mic
 import androidx.compose.material.icons.rounded.NightsStay
@@ -45,11 +46,14 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import com.calmtodo.app.R
 import com.calmtodo.app.core.designsystem.SwipeableTaskRow
 import com.calmtodo.app.core.designsystem.TaskCard
+import com.calmtodo.app.core.designsystem.calmFilterChipBorder
+import com.calmtodo.app.core.designsystem.calmFilterChipColors
 import com.calmtodo.app.core.util.DateTimeUtils
 import com.calmtodo.app.domain.model.Task
 import com.calmtodo.app.domain.model.TaskPriority
@@ -78,6 +82,8 @@ fun TodayScreen(
     onReorder: (List<Long>) -> Unit,
     onVoiceCommand: () -> Unit,
     onRolloverOverdue: () -> Unit,
+    onOpenSettings: () -> Unit = {},
+    bottomContentPadding: Dp = 100.dp,
     modifier: Modifier = Modifier
 ) {
     val now = System.currentTimeMillis()
@@ -165,6 +171,13 @@ fun TodayScreen(
                         tint = MaterialTheme.colorScheme.primary
                     )
                 }
+                IconButton(onClick = onOpenSettings) {
+                    Icon(
+                        imageVector = Icons.Outlined.Settings,
+                        contentDescription = stringResource(R.string.nav_settings),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
             }
         }
 
@@ -186,7 +199,9 @@ fun TodayScreen(
                 FilterChip(
                     selected = selectedFilter == filter,
                     onClick = { onSelectFilter(filter) },
-                    label = { Text("$baseLabel$badge") }
+                    label = { Text("$baseLabel$badge") },
+                    colors = calmFilterChipColors(),
+                    border = calmFilterChipBorder(selectedFilter == filter)
                 )
             }
         }
@@ -195,7 +210,8 @@ fun TodayScreen(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .weight(1f),
+                    .weight(1f)
+                    .padding(bottom = bottomContentPadding),
                 contentAlignment = Alignment.Center
             ) {
                 Column(
@@ -223,7 +239,7 @@ fun TodayScreen(
         } else {
             LazyColumn(
                 modifier = Modifier.weight(1f),
-                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 100.dp),
+                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = bottomContentPadding),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 itemsIndexed(localOrder, key = { _, t -> t.id }) { index, task ->
