@@ -2,6 +2,9 @@ package com.calmtodo.app.widget
 
 import android.content.Context
 import androidx.glance.appwidget.updateAll
+import androidx.glance.material3.ColorProviders
+import com.calmtodo.app.core.theme.CalmDarkColors
+import com.calmtodo.app.core.theme.CalmLightColors
 import com.calmtodo.app.domain.repository.TaskRepository
 import com.calmtodo.app.domain.usecase.CompleteTaskUseCase
 import dagger.hilt.EntryPoint
@@ -20,6 +23,13 @@ interface WidgetEntryPoint {
 object WidgetIntentExtras {
     const val EXTRA_OPEN_QUICK_ADD = "extra_open_quick_add"
     const val EXTRA_OPEN_VOICE = "extra_open_voice"
+}
+
+object NudgeWidgetColors {
+    val colors = ColorProviders(
+        light = CalmLightColors,
+        dark = CalmDarkColors
+    )
 }
 
 @Singleton

@@ -6,6 +6,7 @@ import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.os.Build
 import android.os.IBinder
+import com.calmtodo.app.BuildConfig
 import com.calmtodo.app.R
 import com.calmtodo.app.core.util.DateTimeUtils
 import com.calmtodo.app.core.util.LocaleHelper
@@ -130,10 +131,10 @@ class PomodoroForegroundService : Service() {
     }
 
     companion object {
-        const val ACTION_START = "com.calmtodo.app.action.POMODORO_START"
-        const val ACTION_SYNC = "com.calmtodo.app.action.POMODORO_SYNC"
-        const val ACTION_PAUSE = "com.calmtodo.app.action.POMODORO_PAUSE"
-        const val ACTION_RESUME = "com.calmtodo.app.action.POMODORO_RESUME"
-        const val ACTION_STOP = "com.calmtodo.app.action.POMODORO_STOP"
+        val ACTION_START: String = "${BuildConfig.APPLICATION_ID}.action.POMODORO_START"
+        val ACTION_SYNC: String = "${BuildConfig.APPLICATION_ID}.action.POMODORO_SYNC"
+        val ACTION_PAUSE: String = "${BuildConfig.APPLICATION_ID}.action.POMODORO_PAUSE"
+        val ACTION_RESUME: String = "${BuildConfig.APPLICATION_ID}.action.POMODORO_RESUME"
+        val ACTION_STOP: String = "${BuildConfig.APPLICATION_ID}.action.POMODORO_STOP"
     }
 }

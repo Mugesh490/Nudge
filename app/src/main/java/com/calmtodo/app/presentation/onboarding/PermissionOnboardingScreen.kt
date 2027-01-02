@@ -12,6 +12,7 @@ import android.os.PowerManager
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -57,7 +58,6 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.calmtodo.app.R
-import com.calmtodo.app.core.theme.AccentSage
 
 data class PermissionStatusSnapshot(
     val notificationsGranted: Boolean,
@@ -277,9 +277,12 @@ private fun PermissionRow(
     granted: Boolean,
     onRequest: () -> Unit
 ) {
+    val successColor = MaterialTheme.colorScheme.secondary
     Card(
         shape = RoundedCornerShape(14.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f))
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
     ) {
         Row(
             modifier = Modifier
@@ -291,7 +294,7 @@ private fun PermissionRow(
             Icon(
                 imageVector = if (granted) Icons.Rounded.CheckCircle else icon,
                 contentDescription = null,
-                tint = if (granted) AccentSage else MaterialTheme.colorScheme.primary,
+                tint = if (granted) successColor else MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.size(22.dp)
             )
             Column(modifier = Modifier.weight(1f)) {
@@ -310,7 +313,7 @@ private fun PermissionRow(
                 Text(
                     stringResource(R.string.perm_ready),
                     style = MaterialTheme.typography.labelMedium,
-                    color = AccentSage
+                    color = successColor
                 )
             }
         }

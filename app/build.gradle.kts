@@ -25,7 +25,7 @@ android {
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.calmtodo.app"
+        applicationId = "com.mslabs.nudge"
         minSdk = 26
         targetSdk = 36
         versionCode = 2

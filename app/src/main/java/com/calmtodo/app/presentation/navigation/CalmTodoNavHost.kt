@@ -5,42 +5,64 @@ import android.content.Intent
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
+import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.GridView
-import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material.icons.outlined.Timer
 import androidx.compose.material.icons.outlined.Today
-import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.GridView
 import androidx.compose.material.icons.rounded.PrivacyTip
-import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material.icons.rounded.Schedule
+import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.material.icons.rounded.Today
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.FloatingActionButtonDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -48,6 +70,9 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.TimePicker
+import androidx.compose.material3.TimePickerDefaults
+import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -58,11 +83,17 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavGraph.Companion.findStartDestination
@@ -70,10 +101,11 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
-import androidx.compose.foundation.layout.size
 import com.calmtodo.app.BuildConfig
 import com.calmtodo.app.R
 import com.calmtodo.app.core.datastore.AppSettings
+import com.calmtodo.app.core.designsystem.calmFilterChipBorder
+import com.calmtodo.app.core.designsystem.calmFilterChipColors
 import com.calmtodo.app.core.util.DateTimeUtils
 import com.calmtodo.app.core.util.LocaleHelper
 import com.calmtodo.app.domain.model.AppLanguage
@@ -85,7 +117,7 @@ import com.calmtodo.app.presentation.main.MainViewModel
 import com.calmtodo.app.presentation.matrix.MatrixScreen
 import com.calmtodo.app.presentation.onboarding.PermissionChecklistSection
 import com.calmtodo.app.presentation.pomodoro.ActivePomodoroBanner
-import com.calmtodo.app.presentation.pomodoro.PomodoroSheet
+import com.calmtodo.app.presentation.pomodoro.FocusFlipClockScreen
 import com.calmtodo.app.presentation.quickadd.QuickAddSheet
 import com.calmtodo.app.presentation.review.DailyReviewSheet
 import com.calmtodo.app.presentation.taskdetail.TaskDetailSheet
@@ -98,6 +130,8 @@ import kotlinx.coroutines.launch
 /** MS Labs Apps Privacy Policy URL hosted on GitHub Pages. */
 const val PRIVACY_POLICY_URL = "https://mugesh490.github.io/mslabs-apps.github.io/Nudge/privacy.html"
 
+const val SETTINGS_ROUTE = "settings"
+
 enum class TopTab(
     val route: String,
     val labelRes: Int,
@@ -107,7 +141,7 @@ enum class TopTab(
     TODAY("today", R.string.nav_today, Icons.Outlined.Today, Icons.Rounded.Today),
     UPCOMING("upcoming", R.string.nav_upcoming, Icons.Outlined.CalendarMonth, Icons.Rounded.CalendarMonth),
     MATRIX("matrix", R.string.nav_matrix, Icons.Outlined.GridView, Icons.Rounded.GridView),
-    SETTINGS("settings", R.string.nav_settings, Icons.Outlined.Settings, Icons.Rounded.Settings)
+    FOCUS("focus", R.string.nav_focus, Icons.Outlined.Timer, Icons.Rounded.Timer)
 }
 
 @Composable
@@ -166,7 +200,9 @@ fun CalmTodoNavHost(
                                     viewModel.setLanguage(lang)
                                     LocaleHelper.applyAndPersistLanguage(context, lang, activity)
                                 },
-                                label = { Text(lang.label) }
+                                label = { Text(lang.label) },
+                                colors = calmFilterChipColors(),
+                                border = calmFilterChipBorder(loadedSettings.language == lang)
                             )
                         }
                     }
@@ -187,8 +223,31 @@ fun CalmTodoNavHost(
     var quickAddInitialText by remember { mutableStateOf("") }
     var selectedTaskForDetail by remember { mutableStateOf<Task?>(null) }
     var taskForQuickAction by remember { mutableStateOf<Task?>(null) }
-    var showPomodoroSheet by remember { mutableStateOf(false) }
+    var isFocusDeskMode by remember { mutableStateOf(false) }
     var showDailyReviewSheet by remember { mutableStateOf(false) }
+
+    val navigateToFocus: () -> Unit = {
+        navController.navigate(TopTab.FOCUS.route) {
+            popUpTo(navController.graph.findStartDestination().id) {
+                saveState = true
+            }
+            launchSingleTop = true
+            restoreState = true
+        }
+    }
+
+    val navigateToSettings: () -> Unit = {
+        isFocusDeskMode = false
+        navController.navigate(SETTINGS_ROUTE) {
+            launchSingleTop = true
+        }
+    }
+
+    LaunchedEffect(currentRoute) {
+        if (currentRoute != TopTab.FOCUS.route && isFocusDeskMode) {
+            isFocusDeskMode = false
+        }
+    }
 
     LaunchedEffect(openEveningReviewSignal) {
         if (openEveningReviewSignal) {
@@ -199,7 +258,7 @@ fun CalmTodoNavHost(
 
     LaunchedEffect(openPomodoroSignal) {
         if (openPomodoroSignal) {
-            showPomodoroSheet = true
+            navigateToFocus()
             onPomodoroSignalConsumed()
         }
     }
@@ -283,158 +342,232 @@ fun CalmTodoNavHost(
 
     val onStartPomodoro: (Task) -> Unit = { task ->
         viewModel.openPomodoroForTask(task)
-        showPomodoroSheet = true
+        navigateToFocus()
     }
 
+    val isDarkTheme = when (settings.themeMode) {
+        ThemeMode.DARK -> true
+        ThemeMode.LIGHT -> false
+        ThemeMode.SYSTEM -> isSystemInDarkTheme()
+    }
+    val hideBottomChrome = currentRoute == SETTINGS_ROUTE ||
+        (currentRoute == TopTab.FOCUS.route && isFocusDeskMode)
+    val showFab = currentRoute != SETTINGS_ROUTE && currentRoute != TopTab.FOCUS.route
+    val showPomodoroBanner = pomodoroState.isActive &&
+        currentRoute != TopTab.FOCUS.route &&
+        currentRoute != SETTINGS_ROUTE
+
     Scaffold(
-        containerColor = MaterialTheme.colorScheme.background,
-        snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
-        floatingActionButton = {
-            if (currentRoute != TopTab.SETTINGS.route) {
-                FloatingActionButton(
-                    onClick = {
-                        quickAddInitialText = ""
-                        showQuickAdd = true
-                    },
-                    containerColor = MaterialTheme.colorScheme.primary,
-                    contentColor = MaterialTheme.colorScheme.onPrimary
-                ) {
-                    Icon(Icons.Rounded.Add, contentDescription = "New task")
+        containerColor = MaterialTheme.colorScheme.background
+    ) { innerPadding ->
+        val bottomContentPadding = innerPadding.calculateBottomPadding() + 106.dp
+        val settingsBottomPadding = innerPadding.calculateBottomPadding() + 28.dp
+
+        Box(modifier = Modifier.fillMaxSize()) {
+            NavHost(
+                navController = navController,
+                startDestination = TopTab.TODAY.route,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(top = innerPadding.calculateTopPadding())
+            ) {
+                composable(TopTab.TODAY.route) {
+                    TodayScreen(
+                        tasks = tasks,
+                        selectedFilter = selectedFilter,
+                        onSelectFilter = viewModel::selectFilter,
+                        onToggleComplete = viewModel::toggleTaskComplete,
+                        onToggleSubtask = viewModel::toggleSubtask,
+                        onTaskClick = { selectedTaskForDetail = it },
+                        onSwipeLeftAction = { taskForQuickAction = it },
+                        onStartPomodoro = onStartPomodoro,
+                        onReorder = viewModel::reorderTasks,
+                        onVoiceCommand = { voiceCommandController.launch() },
+                        onRolloverOverdue = { showDailyReviewSheet = true },
+                        onOpenSettings = navigateToSettings,
+                        bottomContentPadding = bottomContentPadding
+                    )
                 }
-            }
-        },
-        bottomBar = {
-            Column {
-                if (pomodoroState.isActive && !showPomodoroSheet) {
-                    ActivePomodoroBanner(
+                composable(TopTab.UPCOMING.route) {
+                    UpcomingScreen(
+                        tasks = tasks,
+                        onToggleComplete = viewModel::toggleTaskComplete,
+                        onToggleSubtask = viewModel::toggleSubtask,
+                        onTaskClick = { selectedTaskForDetail = it },
+                        onSwipeLeftAction = { taskForQuickAction = it },
+                        onStartPomodoro = onStartPomodoro,
+                        onOpenSettings = navigateToSettings,
+                        bottomContentPadding = bottomContentPadding
+                    )
+                }
+                composable(TopTab.MATRIX.route) {
+                    MatrixScreen(
+                        tasks = tasks,
+                        themeMode = settings.themeMode,
+                        onMoveTaskToQuadrant = viewModel::moveTaskToQuadrant,
+                        onToggleTask = viewModel::toggleTaskComplete,
+                        onTaskClick = { selectedTaskForDetail = it },
+                        onOpenSettings = navigateToSettings,
+                        bottomContentPadding = bottomContentPadding
+                    )
+                }
+                composable(TopTab.FOCUS.route) {
+                    val activeTasks = remember(tasks) { tasks.filter { !it.isCompleted } }
+                    FocusFlipClockScreen(
                         state = pomodoroState,
-                        onOpen = { showPomodoroSheet = true },
-                        onTogglePause = {
-                            if (pomodoroState.isRunning) viewModel.pausePomodoro()
-                            else viewModel.startOrResumePomodoro()
+                        activeTasks = activeTasks,
+                        todayFocusSessions = todayFocusSessions.size,
+                        todayFocusMinutes = todayFocusSessions.sumOf { it.completedMinutes },
+                        isDarkTheme = isDarkTheme,
+                        isDeskMode = isFocusDeskMode,
+                        onToggleDeskMode = { isFocusDeskMode = !isFocusDeskMode },
+                        onOpenSettings = navigateToSettings,
+                        onSelectMode = viewModel::selectPomodoroMode,
+                        onAttachTask = viewModel::openPomodoroForTask,
+                        onStartOrResume = viewModel::startOrResumePomodoro,
+                        onPause = viewModel::pausePomodoro,
+                        onReset = viewModel::resetPomodoro,
+                        onComplete = viewModel::finishPomodoroEarly,
+                        bottomContentPadding = bottomContentPadding
+                    )
+                }
+                composable(SETTINGS_ROUTE) {
+                    val exportJsonLauncher = rememberLauncherForActivityResult(
+                        contract = ActivityResultContracts.CreateDocument("application/json")
+                    ) { uri -> uri?.let(viewModel::exportJsonToUri) }
+                    val importJsonLauncher = rememberLauncherForActivityResult(
+                        contract = ActivityResultContracts.OpenDocument()
+                    ) { uri -> uri?.let(viewModel::importJsonFromUri) }
+                    val exportCsvLauncher = rememberLauncherForActivityResult(
+                        contract = ActivityResultContracts.CreateDocument("text/csv")
+                    ) { uri -> uri?.let(viewModel::exportCsvToUri) }
+                    val importCsvLauncher = rememberLauncherForActivityResult(
+                        contract = ActivityResultContracts.OpenDocument()
+                    ) { uri -> uri?.let(viewModel::importCsvFromUri) }
+
+                    val privacyPolicyFailedText = stringResource(R.string.privacy_policy_open_failed)
+                    SettingsScreen(
+                        settings = settings,
+                        bottomContentPadding = settingsBottomPadding,
+                        onBack = { navController.popBackStack() },
+                        onSetThemeMode = viewModel::setThemeMode,
+                        onSetLanguage = { lang ->
+                            viewModel.setLanguage(lang)
+                            LocaleHelper.applyAndPersistLanguage(context, lang, activity)
+                        },
+                        onSetVoiceLanguage = viewModel::setVoiceLanguage,
+                        onSetPomodoroDurations = viewModel::setPomodoroDurations,
+                        onSetMorningBriefing = viewModel::setMorningBriefing,
+                        onSetEveningReview = viewModel::setEveningReview,
+                        onOpenDailyReview = { showDailyReviewSheet = true },
+                        onExportJson = { exportJsonLauncher.launch("nudge-backup.json") },
+                        onImportJson = { importJsonLauncher.launch(arrayOf("application/json", "*/*")) },
+                        onExportCsv = { exportCsvLauncher.launch("nudge-backup.csv") },
+                        onImportCsv = { importCsvLauncher.launch(arrayOf("text/csv", "text/comma-separated-values", "*/*")) },
+                        onOpenPrivacyPolicy = {
+                            runCatching {
+                                context.startActivity(
+                                    Intent(Intent.ACTION_VIEW, Uri.parse(PRIVACY_POLICY_URL))
+                                )
+                            }.onFailure {
+                                scope.launch { snackbarHostState.showSnackbar(privacyPolicyFailedText) }
+                            }
                         }
                     )
                 }
-                NavigationBar(
-                    containerColor = MaterialTheme.colorScheme.surface,
-                    tonalElevation = 0.dp
-                ) {
-                    TopTab.entries.forEach { tab ->
-                        val selected = currentRoute == tab.route
-                        NavigationBarItem(
-                            selected = selected,
-                            onClick = {
-                                navController.navigate(tab.route) {
-                                    popUpTo(navController.graph.findStartDestination().id) {
-                                        saveState = true
-                                    }
-                                    launchSingleTop = true
-                                    restoreState = true
-                                }
-                            },
-                            icon = {
-                                Icon(
-                                    imageVector = if (selected) tab.selectedIcon else tab.icon,
-                                    contentDescription = stringResource(tab.labelRes)
-                                )
-                            },
-                            label = {
-                                Text(
-                                    stringResource(tab.labelRes),
-                                    style = MaterialTheme.typography.labelMedium,
-                                    maxLines = 1,
-                                    softWrap = false,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                            }
-                        )
-                    }
-                }
             }
-        }
-    ) { innerPadding ->
-        NavHost(
-            navController = navController,
-            startDestination = TopTab.TODAY.route,
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding)
-        ) {
-            composable(TopTab.TODAY.route) {
-                TodayScreen(
-                    tasks = tasks,
-                    selectedFilter = selectedFilter,
-                    onSelectFilter = viewModel::selectFilter,
-                    onToggleComplete = viewModel::toggleTaskComplete,
-                    onToggleSubtask = viewModel::toggleSubtask,
-                    onTaskClick = { selectedTaskForDetail = it },
-                    onSwipeLeftAction = { taskForQuickAction = it },
-                    onStartPomodoro = onStartPomodoro,
-                    onReorder = viewModel::reorderTasks,
-                    onVoiceCommand = { voiceCommandController.launch() },
-                    onRolloverOverdue = { showDailyReviewSheet = true }
-                )
-            }
-            composable(TopTab.UPCOMING.route) {
-                UpcomingScreen(
-                    tasks = tasks,
-                    onToggleComplete = viewModel::toggleTaskComplete,
-                    onToggleSubtask = viewModel::toggleSubtask,
-                    onTaskClick = { selectedTaskForDetail = it },
-                    onSwipeLeftAction = { taskForQuickAction = it },
-                    onStartPomodoro = onStartPomodoro
-                )
-            }
-            composable(TopTab.MATRIX.route) {
-                MatrixScreen(
-                    tasks = tasks,
-                    themeMode = settings.themeMode,
-                    onMoveTaskToQuadrant = viewModel::moveTaskToQuadrant,
-                    onToggleTask = viewModel::toggleTaskComplete,
-                    onTaskClick = { selectedTaskForDetail = it }
-                )
-            }
-            composable(TopTab.SETTINGS.route) {
-                val exportJsonLauncher = rememberLauncherForActivityResult(
-                    contract = ActivityResultContracts.CreateDocument("application/json")
-                ) { uri -> uri?.let(viewModel::exportJsonToUri) }
-                val importJsonLauncher = rememberLauncherForActivityResult(
-                    contract = ActivityResultContracts.OpenDocument()
-                ) { uri -> uri?.let(viewModel::importJsonFromUri) }
-                val exportCsvLauncher = rememberLauncherForActivityResult(
-                    contract = ActivityResultContracts.CreateDocument("text/csv")
-                ) { uri -> uri?.let(viewModel::exportCsvToUri) }
-                val importCsvLauncher = rememberLauncherForActivityResult(
-                    contract = ActivityResultContracts.OpenDocument()
-                ) { uri -> uri?.let(viewModel::importCsvFromUri) }
 
-                val privacyPolicyFailedText = stringResource(R.string.privacy_policy_open_failed)
-                SettingsScreen(
-                    settings = settings,
-                    onSetThemeMode = viewModel::setThemeMode,
-                    onSetLanguage = { lang ->
-                        viewModel.setLanguage(lang)
-                        LocaleHelper.applyAndPersistLanguage(context, lang, activity)
-                    },
-                    onSetVoiceLanguage = viewModel::setVoiceLanguage,
-                    onSetPomodoroDurations = viewModel::setPomodoroDurations,
-                    onSetMorningBriefing = viewModel::setMorningBriefing,
-                    onSetEveningReview = viewModel::setEveningReview,
-                    onOpenDailyReview = { showDailyReviewSheet = true },
-                    onExportJson = { exportJsonLauncher.launch("nudge-backup.json") },
-                    onImportJson = { importJsonLauncher.launch(arrayOf("application/json", "*/*")) },
-                    onExportCsv = { exportCsvLauncher.launch("nudge-backup.csv") },
-                    onImportCsv = { importCsvLauncher.launch(arrayOf("text/csv", "text/comma-separated-values", "*/*")) },
-                    onOpenPrivacyPolicy = {
-                        runCatching {
-                            context.startActivity(
-                                Intent(Intent.ACTION_VIEW, Uri.parse(PRIVACY_POLICY_URL))
+            if (!hideBottomChrome) {
+                val scrimBase = MaterialTheme.colorScheme.background
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .fillMaxWidth()
+                        .height(innerPadding.calculateBottomPadding() + 124.dp)
+                        .background(
+                            Brush.verticalGradient(
+                                colorStops = arrayOf(
+                                    0.0f to Color.Transparent,
+                                    0.45f to scrimBase.copy(alpha = 0.72f),
+                                    0.78f to scrimBase.copy(alpha = 0.94f),
+                                    1.0f to scrimBase
+                                )
                             )
-                        }.onFailure {
-                            scope.launch { snackbarHostState.showSnackbar(privacyPolicyFailedText) }
+                        )
+                )
+            }
+
+            Column(
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .fillMaxWidth()
+                    .navigationBarsPadding(),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                SnackbarHost(
+                    hostState = snackbarHostState,
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)
+                )
+
+                if (showFab || showPomodoroBanner) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp)
+                            .padding(bottom = 14.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        if (showPomodoroBanner) {
+                            ActivePomodoroBanner(
+                                state = pomodoroState,
+                                onOpen = navigateToFocus,
+                                onTogglePause = {
+                                    if (pomodoroState.isRunning) viewModel.pausePomodoro()
+                                    else viewModel.startOrResumePomodoro()
+                                }
+                            )
+                        } else {
+                            Spacer(Modifier.width(1.dp))
+                        }
+
+                        if (showFab) {
+                            FloatingActionButton(
+                                onClick = {
+                                    quickAddInitialText = ""
+                                    showQuickAdd = true
+                                },
+                                containerColor = MaterialTheme.colorScheme.primary,
+                                contentColor = MaterialTheme.colorScheme.onPrimary,
+                                elevation = FloatingActionButtonDefaults.elevation(
+                                    defaultElevation = 4.dp,
+                                    pressedElevation = 6.dp
+                                )
+                            ) {
+                                Icon(Icons.Rounded.Add, contentDescription = "New task")
+                            }
                         }
                     }
-                )
+                }
+
+                if (!hideBottomChrome) {
+                    FloatingPillNavBar(
+                        currentRoute = currentRoute,
+                        isDarkTheme = isDarkTheme,
+                        onSelectTab = { tab ->
+                            navController.navigate(tab.route) {
+                                popUpTo(navController.graph.findStartDestination().id) {
+                                    saveState = true
+                                }
+                                launchSingleTop = true
+                                restoreState = true
+                            }
+                        },
+                        modifier = Modifier
+                            .padding(horizontal = 16.dp)
+                            .padding(bottom = 18.dp)
+                    )
+                }
             }
         }
     }
@@ -493,20 +626,6 @@ fun CalmTodoNavHost(
         )
     }
 
-    if (showPomodoroSheet) {
-        PomodoroSheet(
-            state = pomodoroState,
-            todayFocusSessions = todayFocusSessions.size,
-            todayFocusMinutes = todayFocusSessions.sumOf { it.completedMinutes },
-            onSelectMode = viewModel::selectPomodoroMode,
-            onStartOrResume = viewModel::startOrResumePomodoro,
-            onPause = viewModel::pausePomodoro,
-            onReset = viewModel::resetPomodoro,
-            onFinishEarly = viewModel::finishPomodoroEarly,
-            onDismiss = { showPomodoroSheet = false }
-        )
-    }
-
     if (showDailyReviewSheet) {
         DailyReviewSheet(
             tasks = tasks,
@@ -520,8 +639,131 @@ fun CalmTodoNavHost(
 }
 
 @Composable
+private fun FloatingPillNavBar(
+    currentRoute: String,
+    isDarkTheme: Boolean,
+    onSelectTab: (TopTab) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val containerColor = if (isDarkTheme) Color(0xFF141418).copy(alpha = 0.96f)
+    else Color(0xFFFFFFFF).copy(alpha = 0.96f)
+    val borderColor = if (isDarkTheme) Color(0xFF2A2A30) else Color(0xFFE2E2E8)
+    val innerPillColor = if (isDarkTheme) Color(0xFF232329) else Color(0xFFECECEF)
+    val activeIconColor = if (isDarkTheme) Color.White else Color(0xFF111113)
+    val activeTextColor = activeIconColor
+    val inactiveColor = MaterialTheme.colorScheme.onSurfaceVariant
+    val shadowElevation = if (isDarkTheme) 10.dp else 12.dp
+    val shadowColor = if (isDarkTheme) Color.Black else Color.Black.copy(alpha = 0.22f)
+
+    Surface(
+        modifier = modifier
+            .fillMaxWidth()
+            .height(64.dp)
+            .shadow(
+                elevation = shadowElevation,
+                shape = CircleShape,
+                ambientColor = shadowColor,
+                spotColor = shadowColor
+            ),
+        shape = CircleShape,
+        color = containerColor,
+        border = BorderStroke(1.dp, borderColor),
+        tonalElevation = 0.dp
+    ) {
+        BoxWithConstraints(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(4.dp)
+        ) {
+            val tabs = TopTab.entries
+            val tabWidth = maxWidth / tabs.size
+            val selectedIndex = tabs.indexOfFirst { it.route == currentRoute }.coerceAtLeast(0)
+            val indicatorOffset by animateDpAsState(
+                targetValue = tabWidth * selectedIndex,
+                animationSpec = spring(
+                    dampingRatio = Spring.DampingRatioLowBouncy,
+                    stiffness = Spring.StiffnessMediumLow
+                ),
+                label = "nav_pill_offset"
+            )
+
+            Box(
+                modifier = Modifier
+                    .offset(x = indicatorOffset)
+                    .width(tabWidth)
+                    .fillMaxHeight()
+                    .clip(CircleShape)
+                    .background(innerPillColor)
+            )
+
+            Row(modifier = Modifier.fillMaxSize()) {
+                tabs.forEach { tab ->
+                    val selected = currentRoute == tab.route
+                    val iconTint by animateColorAsState(
+                        targetValue = if (selected) activeIconColor else inactiveColor,
+                        animationSpec = tween(180),
+                        label = "nav_icon_tint"
+                    )
+                    val textColor by animateColorAsState(
+                        targetValue = if (selected) activeTextColor else inactiveColor,
+                        animationSpec = tween(180),
+                        label = "nav_text_color"
+                    )
+                    val label = stringResource(tab.labelRes)
+
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxHeight()
+                            .clip(CircleShape)
+                            .clickable(
+                                interactionSource = remember { MutableInteractionSource() },
+                                indication = null,
+                                onClick = { onSelectTab(tab) }
+                            ),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Column(
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.Center,
+                            modifier = Modifier.padding(horizontal = 4.dp)
+                        ) {
+                            Icon(
+                                imageVector = if (selected) tab.selectedIcon else tab.icon,
+                                contentDescription = label,
+                                tint = iconTint,
+                                modifier = Modifier.size(21.dp)
+                            )
+                            Spacer(Modifier.height(2.dp))
+                            Text(
+                                text = label,
+                                style = MaterialTheme.typography.labelSmall.copy(
+                                    fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium
+                                ),
+                                color = textColor,
+                                maxLines = 1,
+                                softWrap = false,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+private enum class ReviewTimeTarget {
+    MORNING,
+    EVENING
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
 private fun SettingsScreen(
     settings: AppSettings,
+    bottomContentPadding: Dp = 28.dp,
+    onBack: () -> Unit,
     onSetThemeMode: (ThemeMode) -> Unit,
     onSetLanguage: (AppLanguage) -> Unit,
     onSetVoiceLanguage: (AppLanguage) -> Unit,
@@ -535,15 +777,32 @@ private fun SettingsScreen(
     onImportCsv: () -> Unit,
     onOpenPrivacyPolicy: () -> Unit
 ) {
+    var activeTimePicker by remember { mutableStateOf<ReviewTimeTarget?>(null) }
+
     Column(
         modifier = Modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = 20.dp, vertical = 14.dp),
+            .padding(start = 20.dp, end = 20.dp, top = 14.dp, bottom = bottomContentPadding),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        Column {
-            Text(stringResource(R.string.settings_title), style = MaterialTheme.typography.displaySmall)
+        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                IconButton(
+                    onClick = onBack,
+                    modifier = Modifier.offset(x = (-10).dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
+                        contentDescription = stringResource(R.string.action_back),
+                        tint = MaterialTheme.colorScheme.onSurface
+                    )
+                }
+                Text(stringResource(R.string.settings_title), style = MaterialTheme.typography.displaySmall)
+            }
             Text(
                 stringResource(R.string.settings_subtitle),
                 style = MaterialTheme.typography.bodyMedium,
@@ -553,7 +812,9 @@ private fun SettingsScreen(
 
         Card(
             shape = RoundedCornerShape(16.dp),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
         ) {
             Column(modifier = Modifier.padding(16.dp).fillMaxWidth()) {
                 Text(stringResource(R.string.settings_appearance), style = MaterialTheme.typography.titleMedium)
@@ -568,7 +829,9 @@ private fun SettingsScreen(
                         FilterChip(
                             selected = settings.themeMode == mode,
                             onClick = { onSetThemeMode(mode) },
-                            label = { Text(label) }
+                            label = { Text(label) },
+                            colors = calmFilterChipColors(),
+                            border = calmFilterChipBorder(settings.themeMode == mode)
                         )
                     }
                 }
@@ -577,7 +840,9 @@ private fun SettingsScreen(
 
         Card(
             shape = RoundedCornerShape(16.dp),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
         ) {
             Column(
                 modifier = Modifier.padding(16.dp).fillMaxWidth(),
@@ -589,7 +854,9 @@ private fun SettingsScreen(
                         FilterChip(
                             selected = settings.language == lang,
                             onClick = { onSetLanguage(lang) },
-                            label = { Text(lang.label) }
+                            label = { Text(lang.label) },
+                            colors = calmFilterChipColors(),
+                            border = calmFilterChipBorder(settings.language == lang)
                         )
                     }
                 }
@@ -603,7 +870,9 @@ private fun SettingsScreen(
                         FilterChip(
                             selected = settings.voiceLanguage == lang,
                             onClick = { onSetVoiceLanguage(lang) },
-                            label = { Text(lang.label) }
+                            label = { Text(lang.label) },
+                            colors = calmFilterChipColors(),
+                            border = calmFilterChipBorder(settings.voiceLanguage == lang)
                         )
                     }
                 }
@@ -612,7 +881,9 @@ private fun SettingsScreen(
 
         Card(
             shape = RoundedCornerShape(16.dp),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
         ) {
             Column(
                 modifier = Modifier.padding(16.dp).fillMaxWidth(),
@@ -678,7 +949,9 @@ private fun SettingsScreen(
 
         Card(
             shape = RoundedCornerShape(16.dp),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
         ) {
             Column(
                 modifier = Modifier.padding(16.dp).fillMaxWidth(),
@@ -690,15 +963,14 @@ private fun SettingsScreen(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    Column {
+                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Text(stringResource(R.string.settings_morning_briefing), style = MaterialTheme.typography.bodyLarge)
-                        Text(
-                            DateTimeUtils.formatTime(
+                        TimeSettingPill(
+                            timeText = DateTimeUtils.formatTime(
                                 settings.morningBriefingHour,
                                 settings.morningBriefingMinute
                             ),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            onClick = { activeTimePicker = ReviewTimeTarget.MORNING }
                         )
                     }
                     Switch(
@@ -717,15 +989,14 @@ private fun SettingsScreen(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    Column {
+                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Text(stringResource(R.string.settings_evening_rollover), style = MaterialTheme.typography.bodyLarge)
-                        Text(
-                            DateTimeUtils.formatTime(
+                        TimeSettingPill(
+                            timeText = DateTimeUtils.formatTime(
                                 settings.eveningReviewHour,
                                 settings.eveningReviewMinute
                             ),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            onClick = { activeTimePicker = ReviewTimeTarget.EVENING }
                         )
                     }
                     Switch(
@@ -739,15 +1010,32 @@ private fun SettingsScreen(
                         }
                     )
                 }
-                TextButton(onClick = onOpenDailyReview) {
-                    Text(stringResource(R.string.open_daily_review))
+                val accentCoral = MaterialTheme.colorScheme.error
+                TextButton(
+                    onClick = onOpenDailyReview,
+                    contentPadding = PaddingValues(horizontal = 4.dp, vertical = 4.dp)
+                ) {
+                    Text(
+                        text = stringResource(R.string.open_daily_review),
+                        color = accentCoral,
+                        style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold)
+                    )
+                    Spacer(Modifier.width(2.dp))
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
+                        contentDescription = null,
+                        tint = accentCoral,
+                        modifier = Modifier.size(18.dp)
+                    )
                 }
             }
         }
 
         Card(
             shape = RoundedCornerShape(16.dp),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
         ) {
             Column(
                 modifier = Modifier.padding(16.dp).fillMaxWidth(),
@@ -794,7 +1082,9 @@ private fun SettingsScreen(
 
         Card(
             shape = RoundedCornerShape(16.dp),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
         ) {
             Column(modifier = Modifier.padding(16.dp).fillMaxWidth()) {
                 PermissionChecklistSection()
@@ -803,7 +1093,9 @@ private fun SettingsScreen(
 
         Card(
             shape = RoundedCornerShape(16.dp),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
         ) {
             Column(
                 modifier = Modifier
@@ -862,7 +1154,121 @@ private fun SettingsScreen(
             }
         }
 
-        Spacer(Modifier.height(16.dp))
+    }
+
+    activeTimePicker?.let { target ->
+        val initialHour = if (target == ReviewTimeTarget.MORNING) {
+            settings.morningBriefingHour
+        } else {
+            settings.eveningReviewHour
+        }
+        val initialMinute = if (target == ReviewTimeTarget.MORNING) {
+            settings.morningBriefingMinute
+        } else {
+            settings.eveningReviewMinute
+        }
+        val pickerState = rememberTimePickerState(
+            initialHour = initialHour,
+            initialMinute = initialMinute,
+            is24Hour = false
+        )
+
+        AlertDialog(
+            onDismissRequest = { activeTimePicker = null },
+            containerColor = MaterialTheme.colorScheme.surface,
+            title = {
+                Text(
+                    text = stringResource(R.string.set_time_title),
+                    style = MaterialTheme.typography.titleLarge
+                )
+            },
+            text = {
+                Box(
+                    modifier = Modifier.fillMaxWidth(),
+                    contentAlignment = Alignment.Center
+                ) {
+                    TimePicker(
+                        state = pickerState,
+                        colors = TimePickerDefaults.colors(
+                            clockDialColor = MaterialTheme.colorScheme.surfaceVariant,
+                            selectorColor = MaterialTheme.colorScheme.primary,
+                            clockDialSelectedContentColor = MaterialTheme.colorScheme.onPrimary,
+                            clockDialUnselectedContentColor = MaterialTheme.colorScheme.onSurface,
+                            periodSelectorBorderColor = MaterialTheme.colorScheme.outline,
+                            periodSelectorSelectedContainerColor = MaterialTheme.colorScheme.primary,
+                            periodSelectorUnselectedContainerColor = MaterialTheme.colorScheme.surface,
+                            periodSelectorSelectedContentColor = MaterialTheme.colorScheme.onPrimary,
+                            periodSelectorUnselectedContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                            timeSelectorSelectedContainerColor = MaterialTheme.colorScheme.primary,
+                            timeSelectorUnselectedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+                            timeSelectorSelectedContentColor = MaterialTheme.colorScheme.onPrimary,
+                            timeSelectorUnselectedContentColor = MaterialTheme.colorScheme.onSurface
+                        )
+                    )
+                }
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        if (target == ReviewTimeTarget.MORNING) {
+                            onSetMorningBriefing(
+                                settings.morningBriefingEnabled,
+                                pickerState.hour,
+                                pickerState.minute
+                            )
+                        } else {
+                            onSetEveningReview(
+                                settings.eveningReviewEnabled,
+                                pickerState.hour,
+                                pickerState.minute
+                            )
+                        }
+                        activeTimePicker = null
+                    },
+                    shape = RoundedCornerShape(12.dp)
+                ) {
+                    Text(stringResource(R.string.action_save))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { activeTimePicker = null }) {
+                    Text(stringResource(R.string.action_cancel))
+                }
+            }
+        )
+    }
+}
+
+@Composable
+private fun TimeSettingPill(
+    timeText: String,
+    onClick: () -> Unit
+) {
+    Surface(
+        shape = CircleShape,
+        color = MaterialTheme.colorScheme.surfaceVariant,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+        modifier = Modifier
+            .clip(CircleShape)
+            .clickable(onClick = onClick)
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(5.dp)
+        ) {
+            Icon(
+                imageVector = Icons.Rounded.Schedule,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(14.dp)
+            )
+            Text(
+                text = timeText,
+                style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Medium),
+                color = MaterialTheme.colorScheme.onSurface
+            )
+        }
     }
 }
 

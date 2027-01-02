@@ -1,69 +1,82 @@
 package com.calmtodo.app.core.theme
 
 import android.app.Activity
+import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
 import com.calmtodo.app.domain.model.ThemeMode
 
-private val LightColors = lightColorScheme(
-    primary = BrandIndigo,
-    onPrimary = Color.White,
-    primaryContainer = BrandIndigoSoft,
-    onPrimaryContainer = BrandIndigo,
-    secondary = AccentSage,
-    onSecondary = Color.White,
-    secondaryContainer = AccentSageSoft,
-    onSecondaryContainer = AccentSage,
-    tertiary = AccentAmber,
-    onTertiary = Color.White,
-    tertiaryContainer = AccentAmberSoft,
-    onTertiaryContainer = AccentAmber,
-    error = AccentCoral,
-    onError = Color.White,
-    errorContainer = AccentCoralSoft,
-    onErrorContainer = AccentCoral,
+val CalmLightColors = lightColorScheme(
+    primary = LightPrimary,
+    onPrimary = LightOnPrimary,
+    primaryContainer = LightSurfaceVariant,
+    onPrimaryContainer = LightOnSurface,
+    secondary = LightSuccess,
+    onSecondary = LightOnPrimary,
+    secondaryContainer = LightSurfaceVariant,
+    onSecondaryContainer = LightOnSurface,
+    tertiary = LightOnSurfaceMuted,
+    onTertiary = LightOnPrimary,
+    tertiaryContainer = LightSurfaceVariant,
+    onTertiaryContainer = LightOnSurface,
+    error = LightCoral,
+    onError = LightOnPrimary,
+    errorContainer = LightCoralSoft,
+    onErrorContainer = LightCoral,
     background = LightBackground,
     onBackground = LightOnSurface,
     surface = LightSurface,
     onSurface = LightOnSurface,
     surfaceVariant = LightSurfaceVariant,
     onSurfaceVariant = LightOnSurfaceMuted,
+    surfaceContainerLowest = LightSurface,
+    surfaceContainerLow = LightSurface,
+    surfaceContainer = LightBackground,
+    surfaceContainerHigh = LightSurfaceVariant,
+    surfaceContainerHighest = LightOutline,
     outline = LightOutline,
-    outlineVariant = LightOutline
+    outlineVariant = LightOutline,
+    surfaceTint = LightSurface
 )
 
-private val DarkColors = darkColorScheme(
-    primary = BrandIndigoDark,
-    onPrimary = Color(0xFF101538),
-    primaryContainer = BrandIndigoDarkContainer,
-    onPrimaryContainer = Color(0xFFD5DAFF),
-    secondary = Color(0xFF6ED2A0),
-    onSecondary = Color(0xFF0A2B1B),
-    secondaryContainer = Color(0xFF183628),
-    onSecondaryContainer = Color(0xFFA7E8C5),
-    tertiary = Color(0xFFF6B756),
-    onTertiary = Color(0xFF332000),
-    tertiaryContainer = Color(0xFF382914),
-    onTertiaryContainer = Color(0xFFFBD89A),
-    error = Color(0xFFFF8A8A),
-    onError = Color(0xFF3B0E0E),
-    errorContainer = Color(0xFF3D1A1A),
-    onErrorContainer = Color(0xFFFFC1C1),
+val CalmDarkColors = darkColorScheme(
+    primary = DarkPrimary,
+    onPrimary = DarkOnPrimary,
+    primaryContainer = DarkSurfaceVariant,
+    onPrimaryContainer = DarkOnSurface,
+    secondary = DarkSuccess,
+    onSecondary = DarkOnPrimary,
+    secondaryContainer = DarkSurfaceVariant,
+    onSecondaryContainer = DarkOnSurface,
+    tertiary = DarkOnSurfaceMuted,
+    onTertiary = DarkOnPrimary,
+    tertiaryContainer = DarkSurfaceVariant,
+    onTertiaryContainer = DarkOnSurface,
+    error = DarkCoral,
+    onError = DarkOnPrimary,
+    errorContainer = DarkCoralSoft,
+    onErrorContainer = DarkCoral,
     background = DarkBackground,
     onBackground = DarkOnSurface,
     surface = DarkSurface,
     onSurface = DarkOnSurface,
     surfaceVariant = DarkSurfaceVariant,
     onSurfaceVariant = DarkOnSurfaceMuted,
+    surfaceContainerLowest = DarkBackground,
+    surfaceContainerLow = DarkSurface,
+    surfaceContainer = DarkSurface,
+    surfaceContainerHigh = DarkSurfaceVariant,
+    surfaceContainerHighest = DarkOutline,
     outline = DarkOutline,
-    outlineVariant = DarkOutline
+    outlineVariant = DarkOutline,
+    surfaceTint = DarkSurface
 )
 
 @Composable
@@ -77,12 +90,20 @@ fun CalmTodoTheme(
         ThemeMode.DARK -> true
     }
 
-    val colorScheme = if (darkTheme) DarkColors else LightColors
+    val colorScheme = if (darkTheme) CalmDarkColors else CalmLightColors
 
     val view = LocalView.current
     if (!view.isInEditMode) {
         SideEffect {
             val window = (view.context as? Activity)?.window ?: return@SideEffect
+            val barColor = colorScheme.background.toArgb()
+            @Suppress("DEPRECATION")
+            window.statusBarColor = barColor
+            @Suppress("DEPRECATION")
+            window.navigationBarColor = barColor
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                window.isNavigationBarContrastEnforced = false
+            }
             WindowCompat.getInsetsController(window, view).apply {
                 isAppearanceLightStatusBars = !darkTheme
                 isAppearanceLightNavigationBars = !darkTheme

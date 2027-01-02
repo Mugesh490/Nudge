@@ -9,7 +9,9 @@
     <string name="nav_today">இன்று</string>
     <string name="nav_upcoming">அடுத்தவை</string>
     <string name="nav_matrix">முன்னுரிமை</string>
+    <string name="nav_focus">கவனம்</string>
     <string name="nav_settings">அமைப்புகள்</string>
+    <string name="action_back">பின்செல்</string>
 
     <!-- Onboarding & Permissions -->
     <string name="welcome_title">Nudge-க்கு வரவேற்கிறோம்</string>
@@ -86,6 +88,9 @@
     <string name="settings_morning_briefing">காலை சுருக்கம்</string>
     <string name="settings_evening_rollover">மாலை மதிப்பாய்வு</string>
     <string name="open_daily_review">தினசரி மதிப்பாய்வைத் திற</string>
+    <string name="set_time_title">நேரத்தை அமை</string>
+    <string name="action_save">சேமி</string>
+    <string name="action_cancel">ரத்து செய்</string>
     <string name="settings_backup">காப்புப்பிரதி &amp; ஏற்றுமதி</string>
     <string name="settings_backup_desc">பணிகளை ஆஃப்லைனில் JSON அல்லது CSV ஆக ஏற்றுமதி / இறக்குமதி செய்யவும்.</string>
     <string name="export_json">JSON ஏற்றுமதி</string>
@@ -114,6 +119,17 @@
     <string name="pomodoro_mode_focus">கவனம்</string>
     <string name="pomodoro_mode_short">குறு ஓய்வு</string>
     <string name="pomodoro_mode_long">நீண்ட ஓய்வு</string>
+    <string name="focus_link_task">பணி இணை</string>
+    <string name="focus_unlink_task">பணி நீக்கு</string>
+    <string name="focus_choose_task">பணியுடன் இணை</string>
+    <string name="focus_no_active_tasks">இணைக்க செயலில் உள்ள பணிகள் இல்லை.</string>
+    <string name="focus_standalone">பணியின்றி (தனியாக)</string>
+    <string name="focus_desk_mode">மேசை முறை</string>
+    <string name="focus_exit_desk_mode">மேசை முறையிலிருந்து வெளியேறு</string>
+    <string name="focus_start">தொடங்கு</string>
+    <string name="focus_pause">இடைநிறுத்து</string>
+    <string name="focus_reset">மீட்டமை</string>
+    <string name="focus_complete">முடி</string>
 
     <!-- Theme Modes -->
     <string name="theme_system">கணினி</string>

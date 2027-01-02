@@ -21,8 +21,12 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -44,17 +48,17 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import android.content.ClipData
 import android.content.ClipDescription
 import com.calmtodo.app.R
 import com.calmtodo.app.core.designsystem.SpringCheckbox
 import com.calmtodo.app.core.designsystem.priorityAccentColor
-import com.calmtodo.app.core.theme.AccentAmber
-import com.calmtodo.app.core.theme.AccentCoral
-import com.calmtodo.app.core.theme.BrandIndigo
 import com.calmtodo.app.core.theme.QuadrantDelegateDark
 import com.calmtodo.app.core.theme.QuadrantDelegateLight
+import com.calmtodo.app.core.theme.QuadrantDoFirstBorderDark
+import com.calmtodo.app.core.theme.QuadrantDoFirstBorderLight
 import com.calmtodo.app.core.theme.QuadrantDoFirstDark
 import com.calmtodo.app.core.theme.QuadrantDoFirstLight
 import com.calmtodo.app.core.theme.QuadrantEliminateDark
@@ -72,6 +76,8 @@ fun MatrixScreen(
     onMoveTaskToQuadrant: (Long, EisenhowerQuadrant) -> Unit,
     onToggleTask: (Task) -> Unit,
     onTaskClick: (Task) -> Unit,
+    onOpenSettings: () -> Unit = {},
+    bottomContentPadding: Dp = 100.dp,
     modifier: Modifier = Modifier
 ) {
     val active = tasks.filter { !it.isCompleted }
@@ -84,16 +90,31 @@ fun MatrixScreen(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .padding(horizontal = 16.dp, vertical = 12.dp),
+            .padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = bottomContentPadding),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        Column(modifier = Modifier.padding(horizontal = 4.dp)) {
-            Text(stringResource(R.string.matrix_title), style = MaterialTheme.typography.displaySmall)
-            Text(
-                stringResource(R.string.matrix_subtitle),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(start = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(stringResource(R.string.matrix_title), style = MaterialTheme.typography.displaySmall)
+                Text(
+                    stringResource(R.string.matrix_subtitle),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+            IconButton(onClick = onOpenSettings) {
+                Icon(
+                    imageVector = Icons.Outlined.Settings,
+                    contentDescription = stringResource(R.string.nav_settings),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
         }
 
         Row(
@@ -104,7 +125,8 @@ fun MatrixScreen(
                 quadrant = EisenhowerQuadrant.DO_FIRST,
                 tasks = active.filter { it.quadrant == EisenhowerQuadrant.DO_FIRST },
                 bg = if (dark) QuadrantDoFirstDark else QuadrantDoFirstLight,
-                accent = AccentCoral,
+                borderColor = if (dark) QuadrantDoFirstBorderDark else QuadrantDoFirstBorderLight,
+                accent = MaterialTheme.colorScheme.error,
                 onDropTask = { id -> onMoveTaskToQuadrant(id, EisenhowerQuadrant.DO_FIRST) },
                 onToggleTask = onToggleTask,
                 onTaskClick = onTaskClick,
@@ -114,7 +136,8 @@ fun MatrixScreen(
                 quadrant = EisenhowerQuadrant.SCHEDULE,
                 tasks = active.filter { it.quadrant == EisenhowerQuadrant.SCHEDULE },
                 bg = if (dark) QuadrantScheduleDark else QuadrantScheduleLight,
-                accent = if (dark) MaterialTheme.colorScheme.primary else BrandIndigo,
+                borderColor = MaterialTheme.colorScheme.outline,
+                accent = MaterialTheme.colorScheme.onSurface,
                 onDropTask = { id -> onMoveTaskToQuadrant(id, EisenhowerQuadrant.SCHEDULE) },
                 onToggleTask = onToggleTask,
                 onTaskClick = onTaskClick,
@@ -130,7 +153,8 @@ fun MatrixScreen(
                 quadrant = EisenhowerQuadrant.DELEGATE,
                 tasks = active.filter { it.quadrant == EisenhowerQuadrant.DELEGATE },
                 bg = if (dark) QuadrantDelegateDark else QuadrantDelegateLight,
-                accent = AccentAmber,
+                borderColor = MaterialTheme.colorScheme.outline,
+                accent = MaterialTheme.colorScheme.onSurfaceVariant,
                 onDropTask = { id -> onMoveTaskToQuadrant(id, EisenhowerQuadrant.DELEGATE) },
                 onToggleTask = onToggleTask,
                 onTaskClick = onTaskClick,
@@ -140,6 +164,7 @@ fun MatrixScreen(
                 quadrant = EisenhowerQuadrant.ELIMINATE,
                 tasks = active.filter { it.quadrant == EisenhowerQuadrant.ELIMINATE },
                 bg = if (dark) QuadrantEliminateDark else QuadrantEliminateLight,
+                borderColor = MaterialTheme.colorScheme.outline,
                 accent = MaterialTheme.colorScheme.onSurfaceVariant,
                 onDropTask = { id -> onMoveTaskToQuadrant(id, EisenhowerQuadrant.ELIMINATE) },
                 onToggleTask = onToggleTask,
@@ -156,10 +181,13 @@ private fun QuadrantCard(
     quadrant: EisenhowerQuadrant,
     tasks: List<Task>,
     bg: Color,
+    borderColor: Color,
     accent: Color,
     onDropTask: (Long) -> Unit,
     onToggleTask: (Task) -> Unit,
     onTaskClick: (Task) -> Unit,
+    onOpenSettings: () -> Unit = {},
+    bottomContentPadding: Dp = 100.dp,
     modifier: Modifier = Modifier
 ) {
     val haptics = LocalHapticFeedback.current
@@ -202,9 +230,10 @@ private fun QuadrantCard(
             ),
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = bg),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
         border = BorderStroke(
             width = if (isTargeted) 2.dp else 1.dp,
-            color = if (isTargeted) accent else MaterialTheme.colorScheme.outline.copy(alpha = 0.5f)
+            color = if (isTargeted) accent else borderColor
         )
     ) {
         Column(modifier = Modifier.fillMaxSize().padding(12.dp)) {
@@ -290,7 +319,8 @@ private fun QuadrantCard(
                                     )
                                 },
                             shape = RoundedCornerShape(10.dp),
-                            color = MaterialTheme.colorScheme.surface.copy(alpha = 0.92f)
+                            color = MaterialTheme.colorScheme.surface,
+                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
                         ) {
                             Row(
                                 modifier = Modifier

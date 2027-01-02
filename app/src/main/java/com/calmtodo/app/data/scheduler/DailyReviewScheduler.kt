@@ -19,6 +19,9 @@ class DailyReviewScheduler @Inject constructor(
 ) {
     private val workManager: WorkManager get() = WorkManager.getInstance(context)
 
+    @Volatile private var lastMorningConfig: Triple<Boolean, Int, Int>? = null
+    @Volatile private var lastEveningConfig: Triple<Boolean, Int, Int>? = null
+
     fun syncSchedules(
         morningEnabled: Boolean,
         morningHour: Int,
@@ -27,23 +30,33 @@ class DailyReviewScheduler @Inject constructor(
         eveningHour: Int,
         eveningMinute: Int
     ) {
+        val currentMorning = Triple(morningEnabled, morningHour, morningMinute)
+        val morningChanged = lastMorningConfig != null && lastMorningConfig != currentMorning
+        lastMorningConfig = currentMorning
+
         if (morningEnabled) {
             scheduleReview(
                 uniqueWorkName = WORK_MORNING_BRIEFING,
                 isEvening = false,
                 hour = morningHour,
-                minute = morningMinute
+                minute = morningMinute,
+                replaceExisting = morningChanged
             )
         } else {
             workManager.cancelUniqueWork(WORK_MORNING_BRIEFING)
         }
+
+        val currentEvening = Triple(eveningEnabled, eveningHour, eveningMinute)
+        val eveningChanged = lastEveningConfig != null && lastEveningConfig != currentEvening
+        lastEveningConfig = currentEvening
 
         if (eveningEnabled) {
             scheduleReview(
                 uniqueWorkName = WORK_EVENING_REVIEW,
                 isEvening = true,
                 hour = eveningHour,
-                minute = eveningMinute
+                minute = eveningMinute,
+                replaceExisting = eveningChanged
             )
         } else {
             workManager.cancelUniqueWork(WORK_EVENING_REVIEW)
@@ -54,8 +67,12 @@ class DailyReviewScheduler @Inject constructor(
         uniqueWorkName: String,
         isEvening: Boolean,
         hour: Int,
-        minute: Int
+        minute: Int,
+        replaceExisting: Boolean
     ) {
+        if (replaceExisting) {
+            workManager.cancelUniqueWork(uniqueWorkName)
+        }
         val delayMs = computeInitialDelayMillis(hour, minute)
         val request = PeriodicWorkRequestBuilder<DailyReviewWorker>(24, TimeUnit.HOURS)
             .setInitialDelay(delayMs, TimeUnit.MILLISECONDS)
@@ -64,7 +81,8 @@ class DailyReviewScheduler @Inject constructor(
 
         workManager.enqueueUniquePeriodicWork(
             uniqueWorkName,
-            ExistingPeriodicWorkPolicy.UPDATE,
+            if (replaceExisting) ExistingPeriodicWorkPolicy.CANCEL_AND_REENQUEUE
+            else ExistingPeriodicWorkPolicy.UPDATE,
             request
         )
     }

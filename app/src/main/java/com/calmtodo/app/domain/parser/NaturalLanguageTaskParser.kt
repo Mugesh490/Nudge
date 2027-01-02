@@ -48,22 +48,39 @@ object NaturalLanguageTaskParser {
     private val repeatDayNameRegex = Regex(
         """(?i)\bevery\s+(monday|mon|tuesday|tue|tues|wednesday|wed|thursday|thu|thur|thurs|friday|fri|saturday|sat|sunday|sun)(?:\s*(?:,|and)\s*(monday|mon|tuesday|tue|tues|wednesday|wed|thursday|thu|thur|thurs|friday|fri|saturday|sat|sunday|sun))*\b"""
     )
+    private val repeatTamilDayNameRegex = Regex(
+        """(?:^|\s)(ஒவ்வொரு\s+(திங்கட்கிழமை|திங்கள்|செவ்வாய்க்கிழமை|செவ்வாய்|புதன்கிழமை|புதன்|வியாழக்கிழமை|வியாழன்|வெள்ளிக்கிழமை|வெள்ளி|சனிக்கிழமை|சனி|ஞாயிற்றுக்கிழமை|ஞாயிறு))(?=$|\s|[,.;!?])"""
+    )
     private val repeatSimpleRegex = Regex(
         """(?i)\b(every\s+weekday|weekdays|every\s+day|daily|every\s+week|weekly|every\s+month|monthly)\b"""
     )
 
+    private val monthPattern =
+        """(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)"""
     private val timeAtRegex = Regex(
         """(?i)\b(?:at\s+)?(\d{1,2})(?::(\d{2}))?\s*(am|pm)\b|\bat\s+(\d{1,2}):(\d{2})\b|\b([01]?\d|2[0-3]):([0-5]\d)\b"""
     )
     private val inNDaysRegex = Regex("""(?i)\bin\s+(\d+)\s+(day|days|week|weeks|month|months)\b""")
+    private val multiWordRelativeDayRegex = Regex(
+        """(?i)\b((?:the\s+)?day\s+after\s+(?:tomorrow|tmr|tmrw)|overmorrow|next\s+week|next\s+month|this\s+evening)\b"""
+    )
+    private val tamilDayAfterTomorrowRegex = Regex(
+        """(?:^|\s)(நாளை\s+மறுநாள்)(?=$|\s|[,.;!?])"""
+    )
     private val relativeDayRegex = Regex(
-        """(?i)\b(today|tod|tomorrow|tmr|tmrw|tonight|this\s+evening|next\s+week|next\s+month)\b"""
+        """(?i)\b(today|tod|tomorrow|tmr|tmrw|tonight)\b"""
     )
     private val weekdayDateRegex = Regex(
         """(?i)\b(?:(on|this|next)\s+)?(monday|mon|tuesday|tue|tues|wednesday|wed|thursday|thu|thur|thurs|friday|fri|saturday|sat|sunday|sun)\b"""
     )
+    private val dayMonthRegex = Regex(
+        """(?i)\b(?:on\s+)?(?:the\s+)?(\d{1,2})(?:st|nd|rd|th)?\s+(?:of\s+)?$monthPattern\b"""
+    )
     private val monthDayRegex = Regex(
-        """(?i)\b(?:on\s+)?(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\s+(\d{1,2})(?:st|nd|rd|th)?\b"""
+        """(?i)\b(?:on\s+)?$monthPattern\s+(\d{1,2})(?:st|nd|rd|th)?\b"""
+    )
+    private val numericDateRegex = Regex(
+        """(?i)(?:^|\s)((?:on\s+)?(\d{1,2})[/-](\d{1,2}))(?=$|\s|[,.;!?])"""
     )
 
     fun parse(
@@ -161,6 +178,15 @@ object NaturalLanguageTaskParser {
                 tokens += match.value.trim()
                 working = working.removeRange(match.range)
             }
+            repeatTamilDayNameRegex.containsMatchIn(working) -> {
+                val match = repeatTamilDayNameRegex.find(working)!!
+                val dow = parseTamilDayOfWeek(match.groupValues[2])
+                if (dow != null) {
+                    repeatRule = RepeatRule(type = RepeatType.WEEKLY, interval = 1, daysOfWeek = setOf(dow.value))
+                    tokens += match.groupValues[1].trim()
+                    working = working.removeRange(match.groups[1]!!.range)
+                }
+            }
             repeatSimpleRegex.containsMatchIn(working) -> {
                 val match = repeatSimpleRegex.find(working)!!
                 val norm = match.value.lowercase(Locale.US).replace(Regex("\\s+"), " ")
@@ -195,17 +221,46 @@ object NaturalLanguageTaskParser {
         }
 
         if (parsedDate == null) {
+            multiWordRelativeDayRegex.find(working)?.let { match ->
+                val norm = match.groupValues[1].lowercase(Locale.US).replace(Regex("\\s+"), " ")
+                parsedDate = when {
+                    norm == "overmorrow" || norm.startsWith("day after ") || norm.startsWith("the day after ") ->
+                        refDate.plusDays(2)
+                    norm == "next week" -> refDate.plusWeeks(1)
+                    norm == "next month" -> refDate.plusMonths(1)
+                    norm == "this evening" -> {
+                        impliedEveningTime = LocalTime.of(20, 0)
+                        refDate
+                    }
+                    else -> null
+                }
+                if (parsedDate != null) {
+                    tokens += match.value.trim()
+                    working = working.removeRange(match.range)
+                }
+            }
+        }
+
+        if (parsedDate == null) {
+            tamilDayAfterTomorrowRegex.find(working)?.let { match ->
+                val phraseRange = match.groups[1]!!.range
+                val phrase = match.groupValues[1]
+                parsedDate = refDate.plusDays(2)
+                tokens += phrase.trim()
+                working = working.removeRange(phraseRange)
+            }
+        }
+
+        if (parsedDate == null) {
             relativeDayRegex.find(working)?.let { match ->
                 val norm = match.value.lowercase(Locale.US).replace(Regex("\\s+"), " ")
                 parsedDate = when (norm) {
                     "today", "tod" -> refDate
                     "tomorrow", "tmr", "tmrw" -> refDate.plusDays(1)
-                    "tonight", "this evening" -> {
+                    "tonight" -> {
                         impliedEveningTime = LocalTime.of(20, 0)
                         refDate
                     }
-                    "next week" -> refDate.plusWeeks(1)
-                    "next month" -> refDate.plusMonths(1)
                     else -> null
                 }
                 tokens += match.value.trim()
@@ -214,19 +269,45 @@ object NaturalLanguageTaskParser {
         }
 
         if (parsedDate == null) {
-            monthDayRegex.find(working)?.let { match ->
-                val month = parseMonth(match.groupValues[1])
-                val day = match.groupValues[2].toIntOrNull()
-                if (month != null && day != null) {
-                    var year = refDate.year
-                    var candidate = YearMonth.of(year, month).atDay(day.coerceIn(1, YearMonth.of(year, month).lengthOfMonth()))
-                    if (candidate.isBefore(refDate)) {
-                        year += 1
-                        candidate = YearMonth.of(year, month).atDay(day.coerceIn(1, YearMonth.of(year, month).lengthOfMonth()))
-                    }
+            for (match in dayMonthRegex.findAll(working)) {
+                val day = match.groupValues[1].toIntOrNull()
+                val month = parseMonth(match.groupValues[2])
+                val candidate = if (month != null && day != null) resolveExplicitDate(refDate, month, day) else null
+                if (candidate != null) {
                     parsedDate = candidate
                     tokens += match.value.trim()
                     working = working.removeRange(match.range)
+                    break
+                }
+            }
+        }
+
+        if (parsedDate == null) {
+            for (match in monthDayRegex.findAll(working)) {
+                val month = parseMonth(match.groupValues[1])
+                val day = match.groupValues[2].toIntOrNull()
+                val candidate = if (month != null && day != null) resolveExplicitDate(refDate, month, day) else null
+                if (candidate != null) {
+                    parsedDate = candidate
+                    tokens += match.value.trim()
+                    working = working.removeRange(match.range)
+                    break
+                }
+            }
+        }
+
+        if (parsedDate == null) {
+            for (match in numericDateRegex.findAll(working)) {
+                val day = match.groupValues[2].toIntOrNull()
+                val monthValue = match.groupValues[3].toIntOrNull()
+                val month = if (monthValue != null && monthValue in 1..12) Month.of(monthValue) else null
+                val candidate = if (month != null && day != null) resolveExplicitDate(refDate, month, day) else null
+                if (candidate != null) {
+                    val tokenRange = match.groups[1]!!.range
+                    parsedDate = candidate
+                    tokens += match.groupValues[1].trim()
+                    working = working.removeRange(tokenRange)
+                    break
                 }
             }
         }
@@ -285,7 +366,19 @@ object NaturalLanguageTaskParser {
 
         val hasExplicitTime = parsedTime != null || impliedEveningTime != null
         val effectiveTime = parsedTime ?: impliedEveningTime
+        val repeatDays = repeatRule?.takeIf {
+            it.type == RepeatType.WEEKLY && it.daysOfWeek.isNotEmpty()
+        }?.daysOfWeek
         val effectiveDate = parsedDate ?: when {
+            repeatDays != null -> {
+                val candidateTime = effectiveTime ?: LocalTime.of(9, 0)
+                (0L..7L)
+                    .map { refDate.plusDays(it) }
+                    .first { date ->
+                        date.dayOfWeek.value in repeatDays &&
+                            (date != refDate || LocalDateTime.of(date, candidateTime).isAfter(referenceDateTime))
+                    }
+            }
             effectiveTime != null -> {
                 val todayAttempt = LocalDateTime.of(refDate, effectiveTime)
                 if (todayAttempt.isAfter(referenceDateTime)) refDate else refDate.plusDays(1)
@@ -346,6 +439,28 @@ object NaturalLanguageTaskParser {
         "sat", "saturday" -> DayOfWeek.SATURDAY
         "sun", "sunday" -> DayOfWeek.SUNDAY
         else -> null
+    }
+
+    private fun parseTamilDayOfWeek(text: String): DayOfWeek? = when (text) {
+        "திங்கட்கிழமை", "திங்கள்" -> DayOfWeek.MONDAY
+        "செவ்வாய்க்கிழமை", "செவ்வாய்" -> DayOfWeek.TUESDAY
+        "புதன்கிழமை", "புதன்" -> DayOfWeek.WEDNESDAY
+        "வியாழக்கிழமை", "வியாழன்" -> DayOfWeek.THURSDAY
+        "வெள்ளிக்கிழமை", "வெள்ளி" -> DayOfWeek.FRIDAY
+        "சனிக்கிழமை", "சனி" -> DayOfWeek.SATURDAY
+        "ஞாயிற்றுக்கிழமை", "ஞாயிறு" -> DayOfWeek.SUNDAY
+        else -> null
+    }
+
+    private fun resolveExplicitDate(refDate: LocalDate, month: Month, day: Int): LocalDate? {
+        if (day !in 1..month.maxLength()) return null
+        var year = refDate.year
+        var candidate = YearMonth.of(year, month).atDay(day.coerceIn(1, YearMonth.of(year, month).lengthOfMonth()))
+        if (candidate.isBefore(refDate)) {
+            year += 1
+            candidate = YearMonth.of(year, month).atDay(day.coerceIn(1, YearMonth.of(year, month).lengthOfMonth()))
+        }
+        return candidate
     }
 
     private fun parseMonth(text: String): Month? = when (text.lowercase(Locale.US).take(3)) {

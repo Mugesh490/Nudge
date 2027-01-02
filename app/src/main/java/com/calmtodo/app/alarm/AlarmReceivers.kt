@@ -4,6 +4,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import androidx.core.content.ContextCompat
+import com.calmtodo.app.BuildConfig
 import com.calmtodo.app.data.scheduler.NotificationHelper
 import com.calmtodo.app.domain.repository.TaskRepository
 import com.calmtodo.app.domain.scheduler.AlarmScheduler
@@ -15,16 +16,16 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 object AlarmConstants {
-    const val ACTION_TRIGGER_REMINDER = "com.calmtodo.app.ACTION_TRIGGER_REMINDER"
-    const val ACTION_MARK_DONE = "com.calmtodo.app.ACTION_MARK_DONE"
-    const val ACTION_SNOOZE = "com.calmtodo.app.ACTION_SNOOZE"
-    const val ACTION_STOP_ALARM = "com.calmtodo.app.ACTION_STOP_ALARM"
-
     const val EXTRA_TASK_ID = "extra_task_id"
     const val EXTRA_TASK_TITLE = "extra_task_title"
     const val EXTRA_IS_ALARM = "extra_is_alarm"
     const val EXTRA_IS_PRE_REMINDER = "extra_is_pre_reminder"
     const val EXTRA_SNOOZE_MINUTES = "extra_snooze_minutes"
+
+    val ACTION_TRIGGER_REMINDER: String = "${BuildConfig.APPLICATION_ID}.ACTION_TRIGGER_REMINDER"
+    val ACTION_MARK_DONE: String = "${BuildConfig.APPLICATION_ID}.ACTION_MARK_DONE"
+    val ACTION_SNOOZE: String = "${BuildConfig.APPLICATION_ID}.ACTION_SNOOZE"
+    val ACTION_STOP_ALARM: String = "${BuildConfig.APPLICATION_ID}.ACTION_STOP_ALARM"
 }
 
 @AndroidEntryPoint

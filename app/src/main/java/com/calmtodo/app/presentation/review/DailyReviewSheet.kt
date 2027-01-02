@@ -1,5 +1,6 @@
 package com.calmtodo.app.presentation.review
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
@@ -42,8 +43,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.calmtodo.app.R
-import com.calmtodo.app.core.theme.AccentCoral
-import com.calmtodo.app.core.theme.AccentSage
 import com.calmtodo.app.core.util.DateTimeUtils
 import com.calmtodo.app.domain.model.Task
 
@@ -118,19 +117,22 @@ fun DailyReviewSheet(
                 StatChip(
                     label = stringResource(R.string.review_done_today),
                     value = completedToday.size.toString(),
-                    accent = AccentSage,
+                    accent = MaterialTheme.colorScheme.onSurface,
+                    container = MaterialTheme.colorScheme.surfaceVariant,
                     modifier = Modifier.weight(1f).fillMaxHeight()
                 )
                 StatChip(
                     label = stringResource(R.string.review_due_today),
                     value = dueTodayCount.toString(),
-                    accent = MaterialTheme.colorScheme.primary,
+                    accent = MaterialTheme.colorScheme.onSurface,
+                    container = MaterialTheme.colorScheme.surfaceVariant,
                     modifier = Modifier.weight(1f).fillMaxHeight()
                 )
                 StatChip(
                     label = stringResource(R.string.review_overdue),
                     value = overdueTasks.size.toString(),
-                    accent = if (overdueTasks.isNotEmpty()) AccentCoral else MaterialTheme.colorScheme.onSurfaceVariant,
+                    accent = if (overdueTasks.isNotEmpty()) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+                    container = if (overdueTasks.isNotEmpty()) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.surfaceVariant,
                     modifier = Modifier.weight(1f).fillMaxHeight()
                 )
             }
@@ -143,7 +145,8 @@ fun DailyReviewSheet(
                 overdueTasks.forEach { task ->
                     Surface(
                         shape = RoundedCornerShape(14.dp),
-                        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
+                        color = MaterialTheme.colorScheme.surface,
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.4f)),
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Column(
@@ -166,7 +169,7 @@ fun DailyReviewSheet(
                                     yesterdayLabel = stringResource(R.string.label_yesterday)
                                 ),
                                 style = MaterialTheme.typography.labelMedium,
-                                color = AccentCoral
+                                color = MaterialTheme.colorScheme.error
                             )
                             Row(
                                 horizontalArrangement = Arrangement.spacedBy(4.dp),
@@ -203,7 +206,7 @@ fun DailyReviewSheet(
                         Icon(
                             imageVector = Icons.Rounded.CheckCircle,
                             contentDescription = null,
-                            tint = AccentSage,
+                            tint = MaterialTheme.colorScheme.secondary,
                             modifier = Modifier.size(20.dp)
                         )
                         Spacer(Modifier.width(10.dp))
@@ -237,7 +240,7 @@ fun DailyReviewSheet(
                         Icon(
                             imageVector = Icons.Rounded.CheckCircle,
                             contentDescription = null,
-                            tint = AccentSage,
+                            tint = MaterialTheme.colorScheme.secondary,
                             modifier = Modifier.size(16.dp)
                         )
                         Text(
@@ -258,12 +261,14 @@ private fun StatChip(
     label: String,
     value: String,
     accent: androidx.compose.ui.graphics.Color,
+    container: androidx.compose.ui.graphics.Color,
     modifier: Modifier = Modifier
 ) {
     Surface(
         modifier = modifier,
         shape = RoundedCornerShape(14.dp),
-        color = accent.copy(alpha = 0.11f)
+        color = container,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
     ) {
         Column(
             modifier = Modifier.padding(vertical = 10.dp, horizontal = 8.dp),

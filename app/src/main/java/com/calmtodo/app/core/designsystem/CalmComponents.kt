@@ -43,6 +43,7 @@ import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
@@ -74,9 +75,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.calmtodo.app.R
-import com.calmtodo.app.core.theme.AccentAmber
-import com.calmtodo.app.core.theme.AccentCoral
-import com.calmtodo.app.core.theme.AccentSage
 import com.calmtodo.app.core.util.DateTimeUtils
 import com.calmtodo.app.domain.model.AlertMode
 import com.calmtodo.app.domain.model.Task
@@ -84,11 +82,31 @@ import com.calmtodo.app.domain.model.TaskPriority
 import com.calmtodo.app.domain.recurrence.RecurrenceEngine
 
 @Composable
+fun calmFilterChipColors() = FilterChipDefaults.filterChipColors(
+    containerColor = MaterialTheme.colorScheme.surface,
+    labelColor = MaterialTheme.colorScheme.onSurfaceVariant,
+    iconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+    selectedContainerColor = MaterialTheme.colorScheme.primary,
+    selectedLabelColor = MaterialTheme.colorScheme.onPrimary,
+    selectedLeadingIconColor = MaterialTheme.colorScheme.onPrimary
+)
+
+@Composable
+fun calmFilterChipBorder(selected: Boolean) = FilterChipDefaults.filterChipBorder(
+    enabled = true,
+    selected = selected,
+    borderColor = MaterialTheme.colorScheme.outline,
+    selectedBorderColor = MaterialTheme.colorScheme.primary,
+    borderWidth = 1.dp,
+    selectedBorderWidth = 1.dp
+)
+
+@Composable
 fun priorityAccentColor(priority: TaskPriority): Color = when (priority) {
-    TaskPriority.URGENT -> AccentCoral
-    TaskPriority.HIGH -> AccentAmber
-    TaskPriority.MEDIUM -> MaterialTheme.colorScheme.primary
-    TaskPriority.LOW -> MaterialTheme.colorScheme.onSurfaceVariant
+    TaskPriority.URGENT -> MaterialTheme.colorScheme.error
+    TaskPriority.HIGH -> MaterialTheme.colorScheme.onSurface
+    TaskPriority.MEDIUM -> MaterialTheme.colorScheme.onSurfaceVariant
+    TaskPriority.LOW -> MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
 }
 
 @Composable
@@ -112,8 +130,10 @@ fun SpringCheckbox(
         animationSpec = tween(180),
         label = "checkbox_fill"
     )
+    val successColor = MaterialTheme.colorScheme.secondary
+    val fillColor = if (checked) successColor else accentColor
     val borderColor by animateColorAsState(
-        targetValue = if (checked) accentColor else accentColor.copy(alpha = 0.65f),
+        targetValue = if (checked) successColor else accentColor.copy(alpha = 0.72f),
         animationSpec = tween(180),
         label = "checkbox_border"
     )
@@ -143,8 +163,8 @@ fun SpringCheckbox(
             modifier = Modifier
                 .size(22.dp)
                 .clip(CircleShape)
-                .background(accentColor.copy(alpha = fillAlpha))
-                .border(width = 2.dp, color = borderColor, shape = CircleShape),
+                .background(fillColor.copy(alpha = fillAlpha))
+                .border(width = 1.75.dp, color = borderColor, shape = CircleShape),
             contentAlignment = Alignment.Center
         ) {
             if (checkScale > 0.05f) {
@@ -237,11 +257,11 @@ fun TaskCard(
             .clickable(onClick = onClick),
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
         border = BorderStroke(
             width = 1.dp,
-            color = if (isOverdue) AccentCoral.copy(alpha = 0.35f)
-            else MaterialTheme.colorScheme.outline.copy(alpha = 0.65f)
+            color = if (isOverdue) MaterialTheme.colorScheme.error.copy(alpha = 0.45f)
+            else MaterialTheme.colorScheme.outline
         )
     ) {
         Column(modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp)) {
@@ -291,8 +311,8 @@ fun TaskCard(
                                         tomorrowLabel = stringResource(R.string.label_tomorrow),
                                         yesterdayLabel = stringResource(R.string.label_yesterday)
                                     ),
-                                    tint = if (isOverdue) AccentCoral else MaterialTheme.colorScheme.onSurfaceVariant,
-                                    container = if (isOverdue) AccentCoral.copy(alpha = 0.12f)
+                                    tint = if (isOverdue) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+                                    container = if (isOverdue) MaterialTheme.colorScheme.errorContainer
                                     else MaterialTheme.colorScheme.surfaceVariant
                                 )
                             }
@@ -300,23 +320,23 @@ fun TaskCard(
                                 MetaPill(
                                     icon = Icons.Rounded.Alarm,
                                     text = stringResource(R.string.label_alarm),
-                                    tint = AccentCoral,
-                                    container = AccentCoral.copy(alpha = 0.12f)
+                                    tint = MaterialTheme.colorScheme.error,
+                                    container = MaterialTheme.colorScheme.errorContainer
                                 )
                             } else if (task.reminderConfig.alertMode == AlertMode.NOTIFICATION) {
                                 MetaPill(
                                     icon = Icons.Rounded.NotificationsActive,
                                     text = stringResource(R.string.label_notify),
-                                    tint = MaterialTheme.colorScheme.primary,
-                                    container = MaterialTheme.colorScheme.primaryContainer
+                                    tint = MaterialTheme.colorScheme.onSurface,
+                                    container = MaterialTheme.colorScheme.surfaceVariant
                                 )
                             }
                             task.repeatRule?.let { rule ->
                                 MetaPill(
                                     icon = Icons.Rounded.Repeat,
                                     text = RecurrenceEngine.describe(rule),
-                                    tint = AccentSage,
-                                    container = AccentSage.copy(alpha = 0.12f)
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    container = MaterialTheme.colorScheme.surfaceVariant
                                 )
                             }
                             if (task.subtasks.isNotEmpty()) {
@@ -382,7 +402,7 @@ fun TaskCard(
                         .fillMaxWidth()
                         .height(4.dp)
                         .clip(RoundedCornerShape(4.dp)),
-                    color = if (task.completedSubtaskCount == task.subtasks.size) AccentSage
+                    color = if (task.completedSubtaskCount == task.subtasks.size) MaterialTheme.colorScheme.secondary
                     else MaterialTheme.colorScheme.primary,
                     trackColor = MaterialTheme.colorScheme.surfaceVariant
                 )
@@ -411,7 +431,7 @@ fun TaskCard(
                         ) {
                             SpringCheckbox(
                                 checked = sub.isDone,
-                                accentColor = AccentSage,
+                                accentColor = MaterialTheme.colorScheme.onSurfaceVariant,
                                 onCheckedChange = { onToggleSubtask(sub.id, !sub.isDone) },
                                 modifier = Modifier.size(22.dp)
                             )
@@ -500,8 +520,8 @@ fun SwipeableTaskRow(
             val direction = dismissState.dismissDirection
             val color by animateColorAsState(
                 targetValue = when (direction) {
-                    SwipeToDismissBoxValue.StartToEnd -> AccentSage.copy(alpha = 0.22f)
-                    SwipeToDismissBoxValue.EndToStart -> AccentCoral.copy(alpha = 0.22f)
+                    SwipeToDismissBoxValue.StartToEnd -> MaterialTheme.colorScheme.secondary.copy(alpha = 0.18f)
+                    SwipeToDismissBoxValue.EndToStart -> MaterialTheme.colorScheme.error.copy(alpha = 0.18f)
                     SwipeToDismissBoxValue.Settled -> Color.Transparent
                 },
                 label = "swipe_bg"
@@ -520,13 +540,13 @@ fun SwipeableTaskRow(
             ) {
                 if (direction == SwipeToDismissBoxValue.StartToEnd) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Icon(Icons.Rounded.Check, contentDescription = stringResource(R.string.swipe_done), tint = AccentSage)
-                        Text(stringResource(R.string.swipe_done), color = AccentSage, style = MaterialTheme.typography.labelLarge)
+                        Icon(Icons.Rounded.Check, contentDescription = stringResource(R.string.swipe_done), tint = MaterialTheme.colorScheme.secondary)
+                        Text(stringResource(R.string.swipe_done), color = MaterialTheme.colorScheme.secondary, style = MaterialTheme.typography.labelLarge)
                     }
                 } else if (direction == SwipeToDismissBoxValue.EndToStart) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Text(stringResource(R.string.swipe_actions), color = AccentCoral, style = MaterialTheme.typography.labelLarge)
-                        Icon(Icons.Rounded.DeleteOutline, contentDescription = stringResource(R.string.swipe_actions), tint = AccentCoral)
+                        Text(stringResource(R.string.swipe_actions), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.labelLarge)
+                        Icon(Icons.Rounded.DeleteOutline, contentDescription = stringResource(R.string.swipe_actions), tint = MaterialTheme.colorScheme.error)
                     }
                 }
             }
